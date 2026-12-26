@@ -40,7 +40,7 @@
                radial-gradient(circle at 30% 70%, rgba(180,140,80,.16) 0 9%, transparent 10%)}
   main{position:relative; z-index:1; max-width:1020px; margin:0 auto; padding:34px 20px 70px}
   button,input,textarea{font:inherit}
-  button{min-height:44px; cursor:pointer}
+  button{min-height:44px; cursor:pointer; color:inherit}
   :focus-visible{outline:2px solid var(--amber); outline-offset:3px; border-radius:6px}
 
   .top{text-align:center; margin-bottom:6px}
@@ -49,7 +49,84 @@
   .top h1{margin:12px 0 4px; font-size:15px; font-weight:600; letter-spacing:.55em; text-indent:.55em; color:var(--gold)}
   .top p{margin:0; color:var(--faint); font-size:13px; letter-spacing:.22em; text-indent:.22em}
 
-  /* ---------- hero ---------- */
+  /* ---------- 首页：几盏灯并排 ---------- */
+  .home-intro{text-align:center; padding:30px 0 4px}
+  .home-intro .line{font-family:var(--hand); font-size:clamp(30px,6vw,42px); line-height:1.3; color:#f7ecd6}
+  .home-intro .sub{margin-top:10px; color:var(--muted); font-size:14px; line-height:1.9; letter-spacing:.08em}
+  .empty-hero{text-align:center; position:relative; padding-top:18px}
+  .nearest{display:flex; align-items:center; gap:18px; width:100%; text-align:left; margin-top:30px;
+    padding:20px 24px; border-radius:20px; border:1px solid rgba(240,169,78,.45);
+    background:linear-gradient(90deg,rgba(240,169,78,.15),rgba(0,0,0,.18)); font-family:var(--serif)}
+  .nearest:hover{border-color:rgba(240,169,78,.75)}
+  .nearest .medal{flex:0 0 auto; width:48px; height:48px; display:grid; place-items:center; border-radius:50%;
+    border:1px solid rgba(232,197,145,.55); color:var(--gold); font-size:19px; font-weight:700;
+    background:radial-gradient(circle at 40% 32%, rgba(255,220,160,.22), rgba(255,220,160,.03))}
+  .nearest .what{min-width:0; flex:1}
+  .nearest .cap{font-size:12px; letter-spacing:.34em; color:var(--gold)}
+  .nearest .t{margin-top:5px; font-size:clamp(17px,3.6vw,21px); font-weight:700; color:#f8eeda; line-height:1.5}
+  .nearest .d{margin-top:4px; font-size:13px; color:var(--muted); line-height:1.8}
+  .nearest .left{flex:0 0 auto; text-align:center}
+  .nearest .left .big{font-size:clamp(24px,5vw,34px); font-weight:900; color:var(--flame); line-height:1.15; font-variant-numeric:tabular-nums}
+  .nearest .left .small{font-size:11.5px; color:var(--muted); letter-spacing:.2em; margin-top:3px}
+  @media(max-width:560px){ .nearest{gap:13px; padding:17px 16px} .nearest .medal{display:none} }
+
+  .lamp-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:26px}
+  @media(min-width:700px){ .lamp-grid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:18px} }
+  .lamp-card{position:relative; display:block; width:100%; text-align:center; padding:22px 16px 20px;
+    border-radius:20px; border:1px solid var(--line); font-family:var(--serif);
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    transition:border-color .18s ease, transform .18s ease}
+  .lamp-card:hover{border-color:rgba(240,169,78,.55); transform:translateY(-2px)}
+  .lamp-visual{position:relative; display:block; height:138px}
+  .lamp-visual::before{content:""; position:absolute; left:50%; top:-8px; transform:translateX(-50%);
+    width:150px; height:150px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,190,95,.30) 0%, rgba(240,150,60,.12) 42%, transparent 68%)}
+  .mini-candle{position:relative; display:block; width:92px; height:132px; margin:0 auto}
+  .mini-flame{position:absolute; left:50%; top:0; width:23px; height:45px; transform-origin:50% 100%;
+    transform:translateX(-50%); animation:flicker 2.7s ease-in-out infinite}
+  .mini-wick{position:absolute; left:50%; top:41px; width:2px; height:9px; transform:translateX(-50%);
+    background:linear-gradient(180deg,#241407,#4a2c10); border-radius:2px}
+  .mini-wax{position:absolute; left:50%; top:49px; transform:translateX(-50%); width:44px; height:62px;
+    border-radius:7px 7px 5px 5px;
+    background:linear-gradient(90deg,#b99a6d 0%, #eadfc6 18%, #fbf3df 42%, #f3e4c6 68%, #c8a878 100%);
+    box-shadow:inset 0 -14px 16px rgba(150,100,50,.28), inset 0 5px 8px rgba(255,255,255,.55), 0 10px 20px rgba(0,0,0,.45)}
+  .mini-wax::before{content:""; position:absolute; top:-5px; left:4px; right:4px; height:11px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 45%, #fff8e6, #f0dcb4 62%, #d9bd8c);
+    box-shadow:inset 0 0 8px rgba(240,170,80,.75)}
+  .mini-dish{position:absolute; left:50%; bottom:8px; transform:translateX(-50%); width:76px; height:15px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 32%, #6d5233, #3c2b18 58%, #241809);
+    box-shadow:0 9px 18px rgba(0,0,0,.55), inset 0 2px 3px rgba(255,220,160,.35)}
+  .lamp-photo{position:absolute; right:2px; bottom:2px; width:54px; height:68px; overflow:hidden;
+    border-radius:27px 27px 9px 9px; border:1px solid rgba(232,197,145,.55);
+    box-shadow:0 10px 24px rgba(0,0,0,.5), 0 0 0 4px rgba(232,197,145,.07); background:#241a10}
+  .lamp-photo img{width:100%; height:100%; object-fit:cover; display:block; filter:sepia(.16) saturate(.92)}
+  .lamp-name{display:block; margin-top:12px; font-family:var(--hand); font-size:31px; line-height:1.2; color:#f7ecd6;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .lamp-sub{display:block; margin-top:7px; font-size:13px; color:#e6d2ac; letter-spacing:.1em; line-height:1.7}
+  .lamp-meta{display:block; margin-top:5px; font-size:12px; color:var(--faint); line-height:1.75; letter-spacing:.05em}
+  .lamp-quote{display:block; margin-top:9px; font-size:12.5px; color:#cdb287; line-height:1.75;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .add-card{border-style:dashed; border-color:rgba(232,197,145,.38); background:rgba(0,0,0,.14);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100%}
+  .add-card .plus{width:54px; height:54px; display:grid; place-items:center; border-radius:50%;
+    border:1px solid rgba(232,197,145,.5); color:var(--gold); font-size:27px; line-height:1;
+    background:radial-gradient(circle at 40% 32%, rgba(255,220,160,.16), rgba(255,220,160,.02))}
+  .add-card .t{margin-top:16px; font-size:17px; font-weight:700; letter-spacing:.24em; text-indent:.24em; color:#f3e2c2}
+  .add-card .d{margin-top:8px; font-size:12.5px; color:var(--faint); line-height:1.8}
+
+  /* ---------- 个人页 ---------- */
+  .person-nav{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:26px}
+  .back-btn{display:inline-flex; align-items:center; gap:8px; padding:9px 20px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(0,0,0,.2); color:var(--muted);
+    font-size:14px; letter-spacing:.14em; font-family:var(--serif)}
+  .back-btn:hover{color:var(--ink); border-color:rgba(232,197,145,.45)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-left:auto}
+  .chip{padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:transparent;
+    color:var(--faint); font-size:13.5px; letter-spacing:.1em; font-family:var(--serif); min-height:40px}
+  .chip:hover{color:var(--ink)}
+  .chip.active{color:#2a1806; font-weight:700; border-color:transparent;
+    background:linear-gradient(180deg,#f7d194,#eaa54c)}
+
   .hero{display:grid; grid-template-columns:1fr; gap:8px; align-items:center; padding:26px 0 8px}
   @media(min-width:820px){ .hero{grid-template-columns:340px 1fr; gap:34px; padding-top:38px} }
   .portrait-wrap{display:flex; flex-direction:column; align-items:center; text-align:center; order:2}
@@ -79,10 +156,13 @@
   .candle{position:relative; width:120px; height:238px; margin:0 auto}
   .flame{position:absolute; left:50%; top:0; width:34px; height:66px; transform-origin:50% 100%;
     transform:translateX(-50%); animation:flicker 2.7s ease-in-out infinite}
-  .flame .outer{position:absolute; inset:0; border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+  .flame .outer,.mini-flame .outer{position:absolute; inset:0; border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
     background:radial-gradient(ellipse at 50% 78%, #fff3cf 0%, #ffd98a 30%, #f59b3c 62%, rgba(214,96,26,.0) 78%);
     filter:blur(1.5px)}
   .flame .core{position:absolute; left:50%; bottom:5px; width:13px; height:30px; transform:translateX(-50%);
+    border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(ellipse at 50% 80%, #ffffff, #ffeec0 55%, rgba(255,214,130,0) 82%)}
+  .mini-flame .core{position:absolute; left:50%; bottom:3px; width:9px; height:20px; transform:translateX(-50%);
     border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
     background:radial-gradient(ellipse at 50% 80%, #ffffff, #ffeec0 55%, rgba(255,214,130,0) 82%)}
   .flame .blue{position:absolute; left:50%; bottom:-3px; width:15px; height:12px; transform:translateX(-50%);
@@ -171,7 +251,7 @@
   textarea::placeholder,input::placeholder{color:#7d6c55}
   .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px;
     padding:11px 26px; font-size:14.5px; letter-spacing:.16em; text-indent:.08em; border:1px solid transparent;
-    transition:transform .15s ease, box-shadow .15s ease}
+    transition:transform .15s ease, box-shadow .15s ease; font-family:var(--serif)}
   .btn:active{transform:scale(.98)}
   .btn-primary{background:linear-gradient(180deg,#f7d194,#eaa54c); color:#2a1806; font-weight:700;
     box-shadow:0 10px 26px rgba(234,165,76,.28)}
@@ -190,7 +270,7 @@
     background:none; border:0; color:#8a7660; font-size:12.5px; letter-spacing:.1em}
   .letter .del:hover{color:#e0a08c}
 
-  /* ---------- setup form ---------- */
+  /* ---------- 表单 / 备份 ---------- */
   .setup{margin-top:18px}
   .setup-head{display:flex; flex-wrap:wrap; align-items:center; gap:12px}
   .setup-head h2{margin:0; font-size:18px; letter-spacing:.34em; color:#f3e2c2}
@@ -210,9 +290,13 @@
   .file-label:hover{color:var(--ink)}
   .form-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:22px}
   .save-note{color:var(--faint); font-size:12.5px; line-height:1.8}
+  .delete-row{border-top:1px solid var(--line); padding-top:20px; margin-top:24px;
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center}
   .error{display:none; margin-top:16px; padding:12px 16px; border-radius:12px; font-size:13.5px; line-height:1.8;
     color:#f0c4ae; background:rgba(170,80,55,.14); border:1px solid rgba(201,110,90,.4)}
   .error.show{display:block}
+  .backup{margin-top:18px}
+  .backup-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
   .toast{position:fixed; left:50%; bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translate(-50%,16px); z-index:5; padding:12px 24px; border-radius:999px; font-size:14px; letter-spacing:.1em;
     color:#2a1806; font-weight:600; background:linear-gradient(180deg,#f7d194,#eaa54c);
@@ -223,8 +307,10 @@
   footer .verse{font-family:var(--hand); font-size:19px; color:#a68d68; letter-spacing:.06em}
   .hidden{display:none !important}
   @media (prefers-reduced-motion: reduce){
-    .flame,.halo,#stars i,.spark{animation:none !important}
+    .flame,.mini-flame,.halo,#stars i,.spark{animation:none !important}
     html{scroll-behavior:auto}
+    .lamp-card{transition:none}
+    .lamp-card:hover{transform:none}
   }
 </style>
 </head>
@@ -239,26 +325,11 @@
     <p>灯 还 亮 着 人 就 没 有 走 远</p>
   </div>
 
-  <section class="hero">
-    <div class="portrait-wrap">
-      <div class="portrait" id="portraitBox">
-        <div class="empty" id="portraitEmpty">
-          <div class="glyph">思</div>
-          <span>这里会放上他的照片<br>像把他请回灯下坐一坐</span>
-        </div>
-        <img id="portraitImg" class="hidden" alt="亲人的照片">
-      </div>
-      <div class="who">
-        <div class="name" id="whoName">一位亲人</div>
-        <div class="dates" id="whoDates"></div>
-        <div class="lifespan" id="whoLifespan"></div>
-      </div>
-      <p class="quote hidden" id="whoQuote"></p>
-    </div>
-
-    <div class="lamp-side">
+  <!-- ===== 首页：所有亲人的灯 ===== -->
+  <section id="homeView" aria-label="灯下的人">
+    <div class="empty-hero hidden" id="emptyHero">
       <div class="halo" aria-hidden="true"></div>
-      <button class="candle-btn" id="candleBtn" type="button" aria-label="为他添一盏灯">
+      <button class="candle-btn" id="emptyCandleBtn" type="button" aria-label="这盏灯先为你心里那个人亮着">
         <span class="candle" aria-hidden="true" style="display:block">
           <span class="flame"><span class="outer"></span><span class="core"></span><span class="blue"></span></span>
           <span class="wick"></span>
@@ -271,67 +342,123 @@
         </span>
       </button>
       <div class="glow-pool" aria-hidden="true"></div>
-      <div class="lamp-hint">轻 轻 点 一 下 蜡 烛</div>
-      <div class="lamp-count" id="lampCount"></div>
-
       <div class="poem">
-        <div class="main-line" id="mainLine">这盏灯，先为你心里那个人亮着。</div>
-        <div class="sub-line" id="subLine">把他的称呼和离开的日子写下来，<br>往后的日夜、春秋和月圆，这里都替你记着。</div>
-        <div class="ticker hidden" id="ticker" aria-live="off">
-          <span>今天是他离开的第 <b id="tickDay">—</b> 天</span>
-          <span class="dot">·</span>
-          <span>已走过 <b id="tickClock">—</b></span>
+        <div class="main-line">这盏灯，先为你心里那个人亮着。</div>
+        <div class="sub-line">把他的称呼和离开的日子写下来，<br>往后的日夜、春秋和月圆，这里都替你记着。<br>心里有好几个人，就一盏一盏添。</div>
+      </div>
+    </div>
+
+    <div class="home-intro hidden" id="homeIntro">
+      <div class="line" id="homeIntroLine">几盏灯，一起亮着</div>
+      <div class="sub">点一盏灯，去看看他。想他的时候，就为他添一次灯。</div>
+    </div>
+
+    <div id="nearestBox"></div>
+    <div class="lamp-grid" id="lampGrid"></div>
+  </section>
+
+  <!-- ===== 个人页：一位亲人的计时 ===== -->
+  <section id="personView" class="hidden" aria-label="亲人的纪念页">
+    <div class="person-nav">
+      <button class="back-btn" id="backBtn" type="button">← 回到所有灯下</button>
+      <div class="chips" id="personChips"></div>
+    </div>
+
+    <section class="hero">
+      <div class="portrait-wrap">
+        <div class="portrait" id="portraitBox">
+          <div class="empty" id="portraitEmpty">
+            <div class="glyph" id="portraitGlyph">思</div>
+            <span>这里会放上他的照片<br>像把他请回灯下坐一坐</span>
+          </div>
+          <img id="portraitImg" class="hidden" alt="亲人的照片">
+        </div>
+        <div class="who">
+          <div class="name" id="whoName">一位亲人</div>
+          <div class="dates" id="whoDates"></div>
+          <div class="lifespan" id="whoLifespan"></div>
+        </div>
+        <p class="quote hidden" id="whoQuote"></p>
+      </div>
+
+      <div class="lamp-side" id="lampSide">
+        <div class="halo" aria-hidden="true"></div>
+        <button class="candle-btn" id="candleBtn" type="button" aria-label="为他添一盏灯">
+          <span class="candle" aria-hidden="true" style="display:block">
+            <span class="flame"><span class="outer"></span><span class="core"></span><span class="blue"></span></span>
+            <span class="wick"></span>
+            <span class="wax">
+              <span class="drip" style="left:10px;height:34px"></span>
+              <span class="drip" style="right:12px;height:22px"></span>
+              <span class="drip" style="left:30px;height:16px;width:7px"></span>
+            </span>
+            <span class="dish"></span>
+          </span>
+        </button>
+        <div class="glow-pool" aria-hidden="true"></div>
+        <div class="lamp-hint">轻 轻 点 一 下 蜡 烛</div>
+        <div class="lamp-count" id="lampCount"></div>
+
+        <div class="poem">
+          <div class="main-line" id="mainLine"></div>
+          <div class="sub-line" id="subLine"></div>
+          <div class="ticker hidden" id="ticker" aria-live="off">
+            <span>今天是他离开的第 <b id="tickDay">—</b> 天</span>
+            <span class="dot">·</span>
+            <span>已走过 <b id="tickClock">—</b></span>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="cards hidden" id="cards" aria-label="思念的刻度">
-    <div class="card">
-      <div class="medal">日</div>
-      <div class="value"><span id="cardDays">—</span><small>个日夜</small></div>
-      <div class="label">日 夜</div>
-      <div class="note">每一个清晨醒来，<br>都先想起他一次</div>
-    </div>
-    <div class="card">
-      <div class="medal">春</div>
-      <div class="value"><span id="cardYears">—</span><small>轮春秋</small></div>
-      <div class="label">春 秋</div>
-      <div class="note" id="cardYearsNote">草木枯了又青，<br>他的位置一直留着</div>
-    </div>
-    <div class="card">
-      <div class="medal">月</div>
-      <div class="value"><span id="cardMoons">—</span><small>次月圆</small></div>
-      <div class="label">月 圆</div>
-      <div class="note">月亮圆了又缺，<br>缺了又圆</div>
-    </div>
-    <div class="card">
-      <div class="medal">星</div>
-      <div class="value"><span id="cardStars">—</span><small>颗星</small></div>
-      <div class="label">星 辰</div>
-      <div class="note">走过的每一个小时，<br>天上多亮一颗星</div>
-    </div>
-  </section>
-
-  <div class="cols">
-    <section class="panel" aria-label="下一个重要日子">
-      <h2>重 要 日 子</h2>
-      <p class="lede">百日、周年、他的生日——到了日子，提前陪你记着。</p>
-      <div id="dayList"><div class="gentle">写下他离开的日子之后，<br>这里会排好下一个要去看他的日子。</div></div>
     </section>
 
-    <section class="panel" aria-label="写给他的话">
-      <h2>写 给 他 的 话</h2>
-      <p class="lede">想起他的小事、没来得及说的话，都可以留在这里。按日子收好，像一本只属于你们的册子。</p>
-      <textarea id="letterText" placeholder="今天想跟他说什么？比如：院子里的石榴熟了，第一颗还是想留给你……" aria-label="写给他的话"></textarea>
-      <div class="letter-actions">
-        <button class="btn btn-primary" id="addLetter" type="button">收进册子里</button>
+    <section class="cards hidden" id="cards" aria-label="思念的刻度">
+      <div class="card">
+        <div class="medal">日</div>
+        <div class="value"><span id="cardDays">—</span><small>个日夜</small></div>
+        <div class="label">日 夜</div>
+        <div class="note">每一个清晨醒来，<br>都先想起他一次</div>
       </div>
-      <div class="letters" id="letters"></div>
+      <div class="card">
+        <div class="medal">春</div>
+        <div class="value"><span id="cardYears">—</span><small>轮春秋</small></div>
+        <div class="label">春 秋</div>
+        <div class="note" id="cardYearsNote">草木枯了又青，<br>他的位置一直留着</div>
+      </div>
+      <div class="card">
+        <div class="medal">月</div>
+        <div class="value"><span id="cardMoons">—</span><small>次月圆</small></div>
+        <div class="label">月 圆</div>
+        <div class="note">月亮圆了又缺，<br>缺了又圆</div>
+      </div>
+      <div class="card">
+        <div class="medal">星</div>
+        <div class="value"><span id="cardStars">—</span><small>颗星</small></div>
+        <div class="label">星 辰</div>
+        <div class="note">走过的每一个小时，<br>天上多亮一颗星</div>
+      </div>
     </section>
-  </div>
 
-  <section class="panel setup" id="setupPanel" aria-label="纪念信息">
+    <div class="cols">
+      <section class="panel" aria-label="下一个重要日子">
+        <h2>重 要 日 子</h2>
+        <p class="lede">百日、周年、他的生日——到了日子，提前陪你记着。</p>
+        <div id="dayList"></div>
+      </section>
+
+      <section class="panel" aria-label="写给他的话">
+        <h2>写 给 他 的 话</h2>
+        <p class="lede" id="letterLede">想起他的小事、没来得及说的话，都可以留在这里。按日子收好，像一本只属于你们的册子。</p>
+        <textarea id="letterText" placeholder="今天想跟他说什么？比如：院子里的石榴熟了，第一颗还是想留给你……" aria-label="写给他的话"></textarea>
+        <div class="letter-actions">
+          <button class="btn btn-primary" id="addLetter" type="button">收进册子里</button>
+        </div>
+        <div class="letters" id="letters"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===== 新增 / 编辑一位亲人（首页和个人页共用这一张表） ===== -->
+  <section class="panel setup hidden" id="setupPanel" aria-label="纪念信息">
     <div class="setup-head">
       <h2 id="setupTitle">点 亮 这 盏 灯</h2>
       <span class="spacer"></span>
@@ -370,22 +497,33 @@
         <div class="error" id="formError" role="alert"></div>
         <div class="form-actions">
           <button class="btn btn-primary" type="submit" id="saveBtn">点亮这盏灯</button>
-          <span class="save-note">保存后只留在这台设备的浏览器中。<br>换手机或清理浏览器前，记得在下面导出一份备份。</span>
+          <button class="btn btn-ghost hidden" type="button" id="cancelSetup">先不添了</button>
+          <span class="save-note">保存后只留在这台设备的浏览器中。<br>换手机或清理浏览器前，记得在首页下方导出一份备份。</span>
         </div>
       </form>
-      <div class="form-actions" style="border-top:1px solid var(--line); padding-top:20px; margin-top:24px">
-        <button class="btn btn-ghost" id="exportBtn" type="button">导出备份</button>
-        <label class="file-label" for="importFile">导入备份</label>
-        <input type="file" id="importFile" accept="application/json,.json">
-        <span class="spacer" style="flex:1"></span>
-        <button class="btn btn-danger" id="clearBtn" type="button">清除全部记录</button>
+      <div class="delete-row hidden" id="deleteRow">
+        <button class="btn btn-danger" id="deletePersonBtn" type="button">移走这位亲人</button>
+        <span class="save-note">移走后，他的照片、留言和添灯次数都会一起删掉，不能恢复。</span>
       </div>
+    </div>
+  </section>
+
+  <!-- ===== 备份（只在首页出现，装着所有亲人） ===== -->
+  <section class="panel backup hidden" id="backupPanel" aria-label="备份与恢复">
+    <h2>备 份 与 恢 复</h2>
+    <p class="lede">所有亲人的记录都只在这台设备的浏览器里。导出一份备份存好，换手机时导入进来，灯就都回来了。</p>
+    <div class="backup-actions">
+      <button class="btn btn-ghost" id="exportBtn" type="button">导出备份</button>
+      <label class="file-label" for="importFile">导入备份</label>
+      <input type="file" id="importFile" accept="application/json,.json">
+      <span style="flex:1"></span>
+      <button class="btn btn-danger hidden" id="clearBtn" type="button">清除全部记录</button>
     </div>
   </section>
 
   <footer>
     <div class="verse">愿灯长明，愿人长念。</div>
-    <div>这盏灯只在你的设备上亮着 · 记得偶尔导出备份，带他去任何地方</div>
+    <div>这些灯只在你的设备上亮着 · 记得偶尔导出备份，带他们去任何地方</div>
   </footer>
 </main>
 
@@ -394,43 +532,131 @@
 <script>
 (function(){
   "use strict";
+
+  /* ============================================================
+     数据长什么样（先看懂这一段，后面就都顺了）
+
+     以前只能记一个人，存的是一个对象：
+       { profile:{name,depart,...}, letters:[...], lights:3 }
+
+     现在能记好几个人，存的是一个名单 people，名单里
+     每个人是一个对象，各记各的，互不影响：
+       { version:2,
+         people:[
+           { id, name, quote, birth, depart, photo,
+             letters:[...], lights:3 },
+           { ...第二个人... }
+         ] }
+
+     存数据的“抽屉钥匙”KEY 故意不改名，这样打开新版时
+     还能找到旧版存的那个人，自动把他搬进名单，成为
+     第一位亲人——留言和添灯次数一起搬，一样不丢。
+     ============================================================ */
   var KEY = "changming-v1";
-  var state = { profile:null, letters:[], lights:0 };
-  var pendingPhoto = null; // dataURL chosen in form, not yet saved; "" means remove
+  var state = { version:2, people:[] };
+
+  /* 现在看的是哪一页：view 是 "home"（所有灯）或 "person"（某一个人） */
+  var view = "home";
+  var activeId = null;      /* 个人页正在看谁 */
+  var editingId = null;     /* 表单在编辑谁；"new" 表示正在添新人 */
+  var pendingPhoto = null;  /* 表单里刚选的照片，还没保存；"" 表示要移除 */
+  var lastDayKey = "";      /* 用来发现“过了一天”，好刷新日子 */
 
   function $(id){ return document.getElementById(id); }
-  function sanitize(p){
-    if(!p || typeof p!=="object") return null;
-    var prof=null;
-    if(p.profile && typeof p.profile==="object" && typeof p.profile.name==="string" && typeof p.profile.depart==="string" && !isNaN(new Date(p.profile.depart))){
-      prof={
-        name:p.profile.name.slice(0,20),
-        quote:typeof p.profile.quote==="string"?p.profile.quote.slice(0,60):"",
-        birth:(typeof p.profile.birth==="string" && /^\d{4}-\d{2}-\d{2}$/.test(p.profile.birth))?p.profile.birth:null,
-        depart:new Date(p.profile.depart).toISOString(),
-        photo:(typeof p.profile.photo==="string" && p.profile.photo.indexOf("data:image/")===0)?p.profile.photo:null
-      };
-    }
-    var letters=[];
-    if(Array.isArray(p.letters)){
-      p.letters.forEach(function(l,i){
+  function genId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function personById(id){
+    for(var i=0;i<state.people.length;i++) if(state.people[i].id===id) return state.people[i];
+    return null;
+  }
+  function activePerson(){ return activeId ? personById(activeId) : null; }
+
+  /* ---------- 把读到的数据洗干净，防止坏数据把页面弄崩 ---------- */
+  function cleanLetters(arr){
+    var out=[];
+    if(Array.isArray(arr)){
+      arr.forEach(function(l,i){
         if(l && typeof l.text==="string" && isFinite(Number(l.at))){
-          letters.push({id:isFinite(Number(l.id))?Number(l.id):(Number(l.at)+i), at:Number(l.at), text:l.text.slice(0,5000)});
+          out.push({id:isFinite(Number(l.id))?Number(l.id):(Number(l.at)+i),
+                    at:Number(l.at), text:l.text.slice(0,5000)});
         }
       });
     }
-    return {profile:prof, letters:letters, lights:isFinite(Number(p.lights))?Math.max(0,Math.floor(Number(p.lights))):0};
+    return out;
   }
+  function cleanPerson(raw){
+    if(!raw || typeof raw!=="object") return null;
+    var name = typeof raw.name==="string" ? raw.name.trim().slice(0,20) : "";
+    var depart = null;
+    if(typeof raw.depart==="string" && !isNaN(new Date(raw.depart))){
+      depart = new Date(raw.depart).toISOString();
+    }
+    var letters = cleanLetters(raw.letters);
+    var lights = isFinite(Number(raw.lights)) ? Math.max(0,Math.floor(Number(raw.lights))) : 0;
+    /* 什么都没有的空壳不要；但只有留言/添灯、还没填日期的要留住，不能丢 */
+    if(!name && !depart && !letters.length && !lights) return null;
+    var birth = null;
+    if(typeof raw.birth==="string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.birth)){
+      var b = new Date(raw.birth+"T00:00:00");
+      if(!isNaN(b) && (!depart || b <= new Date(depart))) birth = raw.birth;
+    }
+    return {
+      id: (typeof raw.id==="string" && raw.id) ? raw.id : genId(),
+      name: name || "一位亲人",
+      quote: typeof raw.quote==="string" ? raw.quote.slice(0,60) : "",
+      birth: birth,
+      depart: depart,
+      photo: (typeof raw.photo==="string" && raw.photo.indexOf("data:image/")===0) ? raw.photo : null,
+      letters: letters,
+      lights: lights
+    };
+  }
+  /* 不管读到的是新版名单还是旧版单人，都统一成新版名单 */
+  function sanitizeAny(p){
+    if(!p || typeof p!=="object") return null;
+    var people = [];
+    if(Array.isArray(p.people)){
+      p.people.forEach(function(raw){
+        var person = cleanPerson(raw);
+        if(person) people.push(person);
+      });
+    } else if("profile" in p || "letters" in p || "lights" in p){
+      /* 旧版单人：把 profile 和外面的 letters/lights 拼成一个人 */
+      var base = (p.profile && typeof p.profile==="object") ? p.profile : {};
+      var migrated = cleanPerson({
+        name:base.name, quote:base.quote, birth:base.birth,
+        depart:base.depart, photo:base.photo,
+        letters:p.letters, lights:p.lights
+      });
+      if(migrated) people.push(migrated);
+    } else {
+      return null;
+    }
+    /* 万一有两个人 id 撞了，给后面那个换一个新 id */
+    var seen = {};
+    people.forEach(function(person){
+      if(seen[person.id]) person.id = genId();
+      seen[person.id] = true;
+    });
+    return { version:2, people:people };
+  }
+
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
-      if(raw){ var s=sanitize(JSON.parse(raw)); if(s) state=s; }
+      if(!raw) return;
+      var parsed = JSON.parse(raw);
+      var clean = sanitizeAny(parsed);
+      if(!clean) return;
+      state = clean;
+      /* 读到的是旧版单人格式，就顺手把抽屉里也升级成新版名单 */
+      if(!Array.isArray(parsed.people) && state.people.length) save();
     }catch(e){}
   }
   function save(){
     try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
     catch(e){ toast("这台设备的存储空间不够了，照片可能太大了"); return false; }
   }
+
   var toastTimer=null;
   function toast(msg){
     var t=$("toast"); t.textContent=msg; t.classList.add("show");
@@ -443,8 +669,9 @@
   function dateDot(d){ return d.getFullYear()+"."+pad(d.getMonth()+1)+"."+pad(d.getDate()); }
   function startOfDay(d){ var x=new Date(d); x.setHours(0,0,0,0); return x; }
   function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+  function dayKey(d){ return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(); }
 
-  /* stars */
+  /* 星星背景 */
   (function stars(){
     var box=$("stars"), html="";
     for(var i=0;i<150;i++){
@@ -454,7 +681,7 @@
     box.innerHTML=html;
   })();
 
-  /* calendar Y/M/D difference */
+  /* ---------- 日期算法：走了几年几个月几天、下一个重要日子 ---------- */
   function ymdDiff(from, to){
     var y=to.getFullYear()-from.getFullYear(), m=to.getMonth()-from.getMonth(), d=to.getDate()-from.getDate();
     if(d<0){ m--; var prev=new Date(to.getFullYear(), to.getMonth(), 0).getDate(); d+=prev; }
@@ -472,14 +699,15 @@
     if(diff.d>0 || parts.length===0) parts.push("<span class='num'>"+diff.d+"</span> 天");
     return "已经走过 " + parts.join(" ");
   }
-
   function nextAnnual(month, day, today){
     var cand=new Date(today.getFullYear(), month, day);
     if(startOfDay(cand) < startOfDay(today)) cand=new Date(today.getFullYear()+1, month, day);
     return cand;
   }
-  function importantDays(profile, now){
-    var dep=new Date(profile.depart), list=[];
+  /* 一个人的重要日子：百日（还没过的话）、周年、生日 */
+  function importantDays(person, now){
+    if(!person.depart) return [];
+    var dep=new Date(person.depart), list=[];
     var bai=new Date(startOfDay(dep).getTime()+99*86400000);
     if(daysBetween(now,bai)>=0){
       list.push({date:bai, title:"百日", desc:dateCN(bai)+" · 他离开的第 100 天，去看看他"});
@@ -488,8 +716,8 @@
     var years=ann.getFullYear()-dep.getFullYear();
     if(years<1){ ann=new Date(ann.getFullYear()+1, dep.getMonth(), dep.getDate()); years=ann.getFullYear()-dep.getFullYear(); }
     list.push({date:ann, title:years+" 周年纪念日", desc:dateCN(ann)+" · 他离开整整 "+years+" 年的那一天"});
-    if(profile.birth){
-      var b=new Date(profile.birth+"T00:00:00");
+    if(person.birth){
+      var b=new Date(person.birth+"T00:00:00");
       if(!isNaN(b)){
         var bd=nextAnnual(b.getMonth(), b.getDate(), now);
         var age=bd.getFullYear()-b.getFullYear();
@@ -499,22 +727,122 @@
     list.sort(function(a,b){ return a.date-b.date; });
     return list;
   }
+  /* 所有人的重要日子合到一起，按先后排——首页“最近的日子”用这个 */
+  function allUpcoming(now){
+    var all=[];
+    state.people.forEach(function(person){
+      importantDays(person, now).forEach(function(item){
+        all.push({person:person, date:item.date, title:item.title, desc:item.desc});
+      });
+    });
+    all.sort(function(a,b){ return a.date-b.date; });
+    return all;
+  }
+  function leftWords(left){
+    if(left===0) return {big:"今天", small:"就是今天"};
+    if(left===1) return {big:"明天", small:"就是明天"};
+    return {big:String(left), small:"天之后"};
+  }
 
-  function renderDays(profile, now){
+  /* ============================================================
+     首页：几盏灯并排 + 最近的重要日子
+     ============================================================ */
+  function lampSubText(person, now){
+    if(!person.depart) return "等你写下他离开的日子";
+    var dep=new Date(person.depart);
+    return "离开的第 "+fmt(daysBetween(dep,now)+1)+" 天";
+  }
+  function lampMetaText(person, now){
+    var parts=[];
+    var days=importantDays(person, now);
+    if(days.length){
+      var left=daysBetween(now, days[0].date);
+      parts.push(days[0].title+(left===0?" · 就是今天":left===1?" · 就是明天":" · 还有 "+left+" 天"));
+    }
+    if(person.lights>0) parts.push("添过 "+fmt(person.lights)+" 次灯");
+    if(person.letters.length) parts.push("册子里有 "+person.letters.length+" 句话");
+    return parts.join(" · ");
+  }
+  function renderHome(){
+    var now=new Date(), has=state.people.length>0;
+    $("emptyHero").classList.toggle("hidden", has);
+    $("homeIntro").classList.toggle("hidden", !has);
+    $("backupPanel").classList.remove("hidden");
+    $("clearBtn").classList.toggle("hidden", !has);
+    if(has){
+      $("homeIntroLine").textContent = state.people.length===1
+        ? "一盏灯，一直亮着"
+        : state.people.length+" 盏灯，一起亮着";
+    }
+
+    /* 最近的重要日子（所有人里最近的那个） */
+    var upcoming=allUpcoming(now), box=$("nearestBox");
+    if(upcoming.length){
+      var first=upcoming[0], left=daysBetween(now,first.date), words=leftWords(left);
+      /* 个人页里叫“他的生日”很亲切；拼上名字时去掉“他的”，免得变成“奶奶的他的生日” */
+      function whose(item){ return item.person.name+"的"+item.title.replace(/^他的/,""); }
+      var more=upcoming.slice(1,3).map(function(item){
+        var l=daysBetween(now,item.date);
+        return esc(whose(item))+(l===0?"（今天）":l===1?"（明天）":"（还有 "+l+" 天）");
+      }).join(" · ");
+      box.innerHTML='<button class="nearest" type="button" data-open="'+esc(first.person.id)+'" '
+        +'aria-label="最近的日子：'+esc(whose(first))+'，点开去看看他">'
+        +'<span class="medal" aria-hidden="true">日</span>'
+        +'<span class="what"><span class="cap">最 近 的 日 子</span>'
+        +'<span class="t" style="display:block">'+esc(whose(first))+'</span>'
+        +'<span class="d" style="display:block">'+esc(dateCN(first.date))+(more?'<br>之后还有：'+more:'')+'</span></span>'
+        +'<span class="left"><span class="big" data-nearest-big>'+words.big+'</span>'
+        +'<span class="small" style="display:block" data-nearest-small>'+words.small+'</span></span>'
+        +'</button>';
+    } else {
+      box.innerHTML="";
+    }
+
+    /* 每个人一盏灯；最后永远留一张“再添一盏灯” */
+    var html="";
+    state.people.forEach(function(person,i){
+      html+='<button class="lamp-card" type="button" data-open="'+esc(person.id)+'" '
+        +'aria-label="去看看'+esc(person.name)+'">'
+        +'<span class="lamp-visual" aria-hidden="true">'
+        +'<span class="mini-candle">'
+        +'<span class="mini-flame" style="animation-delay:-'+(i*0.63%2.7).toFixed(2)+'s">'
+        +'<span class="outer"></span><span class="core"></span></span>'
+        +'<span class="mini-wick"></span><span class="mini-wax"></span><span class="mini-dish"></span>'
+        +'</span>'
+        +(person.photo?'<span class="lamp-photo"><img alt="" src="'+esc(person.photo)+'"></span>':'')
+        +'</span>'
+        +'<span class="lamp-name">'+esc(person.name)+'</span>'
+        +'<span class="lamp-sub" data-sub="'+esc(person.id)+'">'+esc(lampSubText(person,now))+'</span>'
+        +'<span class="lamp-meta">'+esc(lampMetaText(person,now))+'</span>'
+        +(person.quote?'<span class="lamp-quote">“'+esc(person.quote)+'”</span>':'')
+        +'</button>';
+    });
+    if(has){
+      html+='<button class="lamp-card add-card" type="button" id="addCard" aria-label="再添一盏灯，为另一位亲人">'
+        +'<span class="plus" aria-hidden="true">+</span>'
+        +'<span class="t">再添一盏灯</span>'
+        +'<span class="d">心里还有一个人，<br>就为他也点一盏</span>'
+        +'</button>';
+    }
+    $("lampGrid").innerHTML=html;
+    var add=$("addCard");
+    if(add) add.addEventListener("click", startAdd);
+  }
+
+  /* ============================================================
+     个人页：一个人的计时、重要日子、写给他的话
+     ============================================================ */
+  function renderDays(person, now){
     var box=$("dayList");
-    if(!profile){
+    if(!person.depart){
       box.innerHTML='<div class="gentle">写下他离开的日子之后，<br>这里会排好下一个要去看他的日子。</div>';
       return;
     }
-    var list=importantDays(profile, now), html="";
+    var list=importantDays(person, now), html="";
     list.forEach(function(item,i){
-      var left=daysBetween(now,item.date);
-      var big, small;
-      if(left===0){ big="今天"; small="就是今天"; }
-      else if(left===1){ big="明天"; small="就是明天"; }
-      else { big=left; small="天之后"; }
+      var words=leftWords(daysBetween(now,item.date));
       html+='<div class="day'+(i===0?" next":"")+'">'
-        +'<div class="when"><div class="big">'+big+'</div><div class="small">'+small+'</div></div>'
+        +'<div class="when"><div class="big">'+words.big+'</div><div class="small">'+words.small+'</div></div>'
         +'<div class="what"><div class="t">'+esc(item.title)+'</div><div class="d">'+esc(item.desc)+'</div></div>'
         +(i===0?'<span class="tag">下一个</span>':"")
         +'</div>';
@@ -522,14 +850,14 @@
     box.innerHTML=html;
   }
 
-  function renderLetters(){
+  function renderLetters(person){
     var box=$("letters");
-    if(!state.letters.length){
+    if(!person.letters.length){
       box.innerHTML='<div class="gentle">册子还是空的。<br>第一句话，慢慢想，不着急。</div>';
       return;
     }
     var html="";
-    state.letters.slice().sort(function(a,b){return b.at-a.at;}).forEach(function(l){
+    person.letters.slice().sort(function(a,b){return b.at-a.at;}).forEach(function(l){
       var d=new Date(l.at);
       html+='<article class="letter">'
         +'<div class="meta"><span class="flame-dot"></span><span>'+dateCN(d)+' · '+pad(d.getHours())+":"+pad(d.getMinutes())+'</span></div>'
@@ -540,74 +868,94 @@
     box.innerHTML=html;
     Array.prototype.forEach.call(box.querySelectorAll("[data-del]"), function(btn){
       btn.addEventListener("click", function(){
-        if(btn.dataset.armed){ state.letters=state.letters.filter(function(l){return String(l.id)!==btn.dataset.del;}); save(); renderLetters(); toast("已经轻轻放下了"); }
-        else{ btn.dataset.armed="1"; btn.textContent="再点一次确认"; setTimeout(function(){btn.dataset.armed="";btn.textContent="删掉";},3000); }
+        var p=activePerson(); if(!p) return;
+        if(btn.dataset.armed){
+          p.letters=p.letters.filter(function(l){return String(l.id)!==btn.dataset.del;});
+          save(); renderLetters(p); toast("已经轻轻放下了");
+        }else{
+          btn.dataset.armed="1"; btn.textContent="再点一次确认";
+          setTimeout(function(){btn.dataset.armed="";btn.textContent="删掉";},3000);
+        }
       });
     });
   }
 
-  function renderLampCount(){
-    $("lampCount").innerHTML = state.lights>0
-      ? "你已经为他添过 <b>"+fmt(state.lights)+"</b> 次灯"
+  function renderLampCount(person){
+    $("lampCount").innerHTML = person.lights>0
+      ? "你已经为他添过 <b>"+fmt(person.lights)+"</b> 次灯"
       : "想他的时候，就来添一次灯";
   }
 
-  function renderProfile(){
-    var p=state.profile;
+  function renderChips(){
+    var box=$("personChips");
+    if(state.people.length<2){ box.innerHTML=""; return; }
+    box.innerHTML=state.people.map(function(person){
+      return '<button class="chip'+(person.id===activeId?" active":"")+'" type="button" data-open="'
+        +esc(person.id)+'" aria-label="去看看'+esc(person.name)+'">'+esc(person.name)+'</button>';
+    }).join("");
+  }
+
+  function renderPerson(){
+    var person=activePerson(); if(!person) return;
+    renderChips();
     var img=$("portraitImg"), empty=$("portraitEmpty");
-    if(p && p.photo){ img.src=p.photo; img.classList.remove("hidden"); empty.classList.add("hidden"); }
-    else{ img.removeAttribute("src"); img.classList.add("hidden"); empty.classList.remove("hidden"); }
-    $("whoName").textContent = p ? p.name : "一位亲人";
-    if(p){
-      var dep=new Date(p.depart), parts=[];
-      if(p.birth){ var b=new Date(p.birth+"T00:00:00"); if(!isNaN(b)) parts.push(dateDot(b)); }
+    if(person.photo){ img.src=person.photo; img.alt=person.name+"的照片"; img.classList.remove("hidden"); empty.classList.add("hidden"); }
+    else{
+      img.removeAttribute("src"); img.classList.add("hidden"); empty.classList.remove("hidden");
+      $("portraitGlyph").textContent=person.name.charAt(0)||"思";
+    }
+    $("whoName").textContent=person.name;
+    $("candleBtn").setAttribute("aria-label","为"+person.name+"添一盏灯");
+    $("letterLede").textContent="想起"+person.name+"的小事、没来得及说的话，都可以留在这里。按日子收好，像一本只属于你们的册子。";
+    if(person.depart){
+      var dep=new Date(person.depart), parts=[];
+      if(person.birth){
+        var b=new Date(person.birth+"T00:00:00");
+        if(!isNaN(b)) parts.push(dateDot(b));
+      }
       parts.push(dateDot(dep));
       $("whoDates").textContent=parts.join("  —  ");
-      if(p.birth){
-        var bb=new Date(p.birth+"T00:00:00");
+      if(person.birth){
+        var bb=new Date(person.birth+"T00:00:00");
         if(!isNaN(bb)){
           var life=ymdDiff(bb,dep);
           $("whoLifespan").textContent="在人间走过 "+life.y+" 年"+(life.m?" "+life.m+" 个月":"")+"，把日子过成了我们的日子";
         } else $("whoLifespan").textContent="";
       } else $("whoLifespan").textContent="";
-      var q=$("whoQuote");
-      if(p.quote){ q.textContent=p.quote; q.classList.remove("hidden"); } else q.classList.add("hidden");
       $("cards").classList.remove("hidden");
       $("ticker").classList.remove("hidden");
-      $("setupTitle").textContent="纪 念 信 息";
-      $("saveBtn").textContent="保存修改";
-      $("toggleSetup").classList.remove("hidden");
     }else{
+      /* 旧版搬过来的、还没填日期的人：先陪着，催他补上日期 */
       $("whoDates").textContent=""; $("whoLifespan").textContent="";
-      $("whoQuote").classList.add("hidden");
       $("cards").classList.add("hidden");
       $("ticker").classList.add("hidden");
-      $("mainLine").innerHTML="这盏灯，先为你心里那个人亮着。";
-      $("subLine").innerHTML="把他的称呼和离开的日子写下来，<br>往后的日夜、春秋和月圆，这里都替你记着。";
-      $("setupTitle").textContent="点 亮 这 盏 灯";
-      $("saveBtn").textContent="点亮这盏灯";
-      $("toggleSetup").classList.add("hidden");
-      $("setupBody").classList.remove("hidden");
+      $("mainLine").innerHTML="这盏灯为"+esc(person.name)+"亮着。";
+      $("subLine").innerHTML="把他离开的日子补上，<br>往后的日夜、春秋和月圆，这里就开始替你记了。";
     }
-    renderLampCount();
+    var q=$("whoQuote");
+    if(person.quote){ q.textContent=person.quote; q.classList.remove("hidden"); }
+    else q.classList.add("hidden");
+    renderLampCount(person);
+    renderLetters(person);
+    renderDays(person, new Date());
+    tickPerson();
   }
 
-  function tick(){
-    var p=state.profile; if(!p) return;
-    var now=new Date(), dep=new Date(p.depart);
+  /* 每秒走一次：个人页更新秒表；首页只更新天数，不打扰正在看的人 */
+  function tickPerson(){
+    var person=activePerson(); if(!person || !person.depart) return;
+    var now=new Date(), dep=new Date(person.depart);
     var ms=Math.max(0, now-dep);
     var totalSec=Math.floor(ms/1000), totalHours=ms/3600000;
     var elapsedDays=Math.floor(ms/86400000);
-    var dayNo=daysBetween(dep,now)+1;
     var diff=ymdDiff(dep,now);
-    $("mainLine").innerHTML=esc(p.name)+"离开我们，"+poeticSpan(diff,elapsedDays,totalHours)+"。";
-    var springs=diff.y;
+    $("mainLine").innerHTML=esc(person.name)+"离开我们，"+poeticSpan(diff,elapsedDays,totalHours)+"。";
     $("subLine").innerHTML = elapsedDays<1
       ? "先好好陪他最后一程，想哭就哭，这里不催你。"
       : "这段时间里，人间走过了 "+fmt(elapsedDays)+" 个日夜"
-        +(springs>0 ? "、"+springs+" 个春秋" : "")
+        +(diff.y>0 ? "、"+diff.y+" 个春秋" : "")
         +"，月亮圆了 "+fmt(elapsedDays/29.53)+" 次。<br>他不在身边，但一直都在日子里。";
-    $("tickDay").textContent=fmt(dayNo);
+    $("tickDay").textContent=fmt(daysBetween(dep,now)+1);
     var rem=totalSec%86400;
     $("tickClock").textContent=fmt(elapsedDays)+" 天 "+pad(Math.floor(rem/3600))+":"+pad(Math.floor(rem%3600/60))+":"+pad(rem%60);
     $("cardDays").textContent=fmt(elapsedDays);
@@ -617,27 +965,119 @@
       : "第一个春秋，还在慢慢走完";
     $("cardMoons").textContent=fmt(elapsedDays/29.53);
     $("cardStars").textContent=fmt(totalHours);
-    renderDays(p, now);
+  }
+  function tick(){
+    var now=new Date(), key=dayKey(now);
+    if(key!==lastDayKey){
+      /* 过了一天：重要日子和天数都要重新排 */
+      lastDayKey=key;
+      if(view==="home") renderHome();
+      else { var p=activePerson(); if(p) renderDays(p, now); }
+    }
+    if(view==="person") tickPerson();
+    else{
+      Array.prototype.forEach.call(document.querySelectorAll("[data-sub]"), function(el){
+        var person=personById(el.getAttribute("data-sub"));
+        if(person) el.textContent=lampSubText(person, now);
+      });
+    }
   }
 
-  function fillForm(){
-    var p=state.profile; pendingPhoto=null;
-    $("fName").value=p?p.name:"";
-    $("fQuote").value=p?(p.quote||""):"";
-    $("fBirth").value=p?(p.birth||""):"";
-    if(p){
-      var d=new Date(p.depart);
+  /* ============================================================
+     在首页和个人页之间走动
+     ============================================================ */
+  function showSetup(show){ $("setupPanel").classList.toggle("hidden", !show); }
+  function goHome(){
+    view="home"; activeId=null; editingId=null;
+    $("homeView").classList.remove("hidden");
+    $("personView").classList.add("hidden");
+    renderHome();
+    if(state.people.length===0){
+      /* 还没有人：直接把点灯的表打开 */
+      editingId="new"; fillForm(null); refreshSetupHead();
+      showSetup(true); $("setupBody").classList.remove("hidden");
+    }else{
+      showSetup(false);
+    }
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function openPerson(id){
+    if(!personById(id)) return;
+    view="person"; activeId=id; editingId=id;
+    $("homeView").classList.add("hidden");
+    $("personView").classList.remove("hidden");
+    $("backupPanel").classList.add("hidden");
+    showSetup(true);
+    $("setupBody").classList.add("hidden");
+    $("toggleSetup").textContent="编辑纪念信息";
+    fillForm(activePerson()); refreshSetupHead();
+    renderPerson();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  /* 首页的灯、最近的日子、个人页的名字签，点到谁就去看谁 */
+  document.addEventListener("click", function(e){
+    var el=e.target.closest ? e.target.closest("[data-open]") : null;
+    if(el) openPerson(el.getAttribute("data-open"));
+  });
+  $("backBtn").addEventListener("click", goHome);
+
+  /* ============================================================
+     新增 / 编辑一位亲人（共用一张表，靠 editingId 分清在改谁）
+     ============================================================ */
+  function refreshSetupHead(){
+    var isNew = editingId==="new";
+    var person = isNew ? null : personById(editingId);
+    $("setupTitle").textContent = isNew
+      ? (state.people.length===0 ? "点 亮 这 盏 灯" : "添 一 盏 灯")
+      : "纪 念 信 息";
+    $("saveBtn").textContent = isNew ? "点亮这盏灯" : "保存修改";
+    $("toggleSetup").classList.toggle("hidden", isNew);
+    $("cancelSetup").classList.toggle("hidden", isNew && state.people.length===0);
+    $("cancelSetup").textContent = isNew ? "先不添了" : "取消修改";
+    $("deleteRow").classList.toggle("hidden", !person);
+    resetDeleteBtn();
+  }
+  function fillForm(person){
+    pendingPhoto=null;
+    $("fName").value=person?person.name:"";
+    $("fQuote").value=person?(person.quote||""):"";
+    $("fBirth").value=person?(person.birth||""):"";
+    if(person && person.depart){
+      var d=new Date(person.depart);
       $("fDepart").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
     } else $("fDepart").value="";
-    updateThumb(p&&p.photo?p.photo:null);
+    updateThumb(person&&person.photo?person.photo:null);
+    showError("");
   }
   function updateThumb(src){
     var t=$("photoThumb");
     if(src){ t.innerHTML='<img alt="已选的照片预览">'; t.querySelector("img").src=src; $("removePhoto").classList.remove("hidden"); }
     else{ t.textContent="未选"; $("removePhoto").classList.add("hidden"); }
   }
+  function startAdd(){
+    view="home"; activeId=null; editingId="new";
+    fillForm(null); refreshSetupHead();
+    showSetup(true); $("setupBody").classList.remove("hidden");
+    $("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    setTimeout(function(){ $("fName").focus({preventScroll:true}); },450);
+  }
+  $("cancelSetup").addEventListener("click", function(){
+    if(editingId==="new"){ editingId=null; showSetup(false); window.scrollTo({top:0,behavior:"smooth"}); }
+    else{
+      $("setupBody").classList.add("hidden");
+      $("toggleSetup").textContent="编辑纪念信息";
+      fillForm(activePerson());
+    }
+  });
+  $("toggleSetup").addEventListener("click", function(){
+    var body=$("setupBody"), opening=body.classList.contains("hidden");
+    if(opening){ fillForm(activePerson()); refreshSetupHead(); }
+    body.classList.toggle("hidden", !opening);
+    this.textContent=opening?"收起":"编辑纪念信息";
+    if(opening) $("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
 
-  /* photo pick: shrink before storing so local storage doesn't overflow */
+  /* 选照片：先缩小再存，不然浏览器的小抽屉装不下 */
   $("fPhoto").addEventListener("change", function(e){
     var file=e.target.files && e.target.files[0]; if(!file) return;
     var url=URL.createObjectURL(file), img=new Image();
@@ -675,66 +1115,117 @@
       if(isNaN(b)||b>dep){ showError("出生日期比离开日期还晚，再核对一下。"); return; }
     }
     showError("");
-    var photo = pendingPhoto!==null ? (pendingPhoto||null) : (state.profile?state.profile.photo:null);
-    state.profile={name:name, quote:quote, birth:birth||null, depart:dep.toISOString(), photo:photo};
-    if(save()){
+
+    if(editingId==="new"){
+      /* 添新人：往名单里加一个，留言和添灯从零开始 */
+      var person={
+        id:genId(), name:name, quote:quote, birth:birth||null,
+        depart:dep.toISOString(), photo:pendingPhoto||null,
+        letters:[], lights:0
+      };
+      state.people.push(person);
+      if(!save()){ state.people.pop(); return; }
       pendingPhoto=null;
-      renderProfile(); tick();
+      openPerson(person.id);
+      toast("灯点亮了，往后这里替你记着"+name);
+    }else{
+      /* 改已有人：只改表上的几项，他的留言和添灯次数原样留着 */
+      var existing=personById(editingId); if(!existing) return;
+      var before=JSON.stringify(existing);
+      existing.name=name; existing.quote=quote; existing.birth=birth||null;
+      existing.depart=dep.toISOString();
+      if(pendingPhoto!==null) existing.photo=pendingPhoto||null;
+      if(!save()){
+        var idx=state.people.indexOf(existing);
+        state.people[idx]=JSON.parse(before);
+        return;
+      }
+      pendingPhoto=null;
       $("setupBody").classList.add("hidden");
       $("toggleSetup").textContent="编辑纪念信息";
-      toast("灯点亮了，往后这里替你记着");
+      renderPerson();
+      toast("保存好了");
       window.scrollTo({top:0,behavior:"smooth"});
     }
   });
 
-  $("toggleSetup").addEventListener("click", function(){
-    var body=$("setupBody"), opening=body.classList.contains("hidden");
-    if(opening) fillForm();
-    body.classList.toggle("hidden", !opening);
-    this.textContent=opening?"收起":"编辑纪念信息";
-    if(opening) $("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  /* 移走一位亲人：点两次才算数，第二次把名字写清楚 */
+  var deleteArmed=false, deleteTimer=null;
+  function resetDeleteBtn(){
+    deleteArmed=false; clearTimeout(deleteTimer);
+    var person=personById(editingId);
+    $("deletePersonBtn").textContent=person?("移走"+person.name):"移走这位亲人";
+  }
+  $("deletePersonBtn").addEventListener("click", function(){
+    var person=personById(editingId); if(!person) return;
+    if(!deleteArmed){
+      deleteArmed=true;
+      this.textContent="再点一次，确认删除"+person.name+"的全部记录";
+      deleteTimer=setTimeout(resetDeleteBtn,4000);
+      return;
+    }
+    clearTimeout(deleteTimer);
+    state.people=state.people.filter(function(p){ return p.id!==person.id; });
+    save();
+    toast("已移走"+person.name+"的记录");
+    goHome();
   });
 
+  /* ---------- 写给他的话、添灯（都记在当前这个人身上） ---------- */
   $("addLetter").addEventListener("click", function(){
+    var person=activePerson(); if(!person) return;
     var text=$("letterText").value.trim();
     if(!text){ toast("先写一句话吧，哪怕只有几个字"); $("letterText").focus(); return; }
-    state.letters.push({id:Date.now(), at:Date.now(), text:text});
-    if(save()){ $("letterText").value=""; renderLetters(); toast("收好了，他会看到的"); }
+    person.letters.push({id:Date.now(), at:Date.now(), text:text});
+    if(save()){ $("letterText").value=""; renderLetters(person); toast("收好了，他会看到的"); }
+    else person.letters.pop();
   });
 
-  $("candleBtn").addEventListener("click", function(){
-    state.lights=(state.lights||0)+1; save(); renderLampCount();
-    var side=document.querySelector(".lamp-side");
+  function spawnSparks(container){
     for(var i=0;i<5;i++){
       var s=document.createElement("span"); s.className="spark";
       s.style.setProperty("--dx", (Math.random()*130-65).toFixed(0)+"px");
       s.style.animationDelay=(i*0.14)+"s";
-      side.appendChild(s);
+      container.appendChild(s);
       (function(el){ setTimeout(function(){ el.remove(); }, 3400); })(s);
     }
+  }
+  $("candleBtn").addEventListener("click", function(){
+    var person=activePerson(); if(!person) return;
+    person.lights=(person.lights||0)+1; save(); renderLampCount(person);
+    spawnSparks($("lampSide"));
+  });
+  $("emptyCandleBtn").addEventListener("click", function(){
+    spawnSparks($("emptyHero"));
+    toast("先在下面写下他的称呼，这盏灯就为他亮着");
   });
 
+  /* ---------- 备份：导出的是所有人；导入认新版，也认旧版单人备份 ---------- */
   $("exportBtn").addEventListener("click", function(){
-    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    var data={version:2, exportedAt:new Date().toISOString(), people:state.people};
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     var a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
     a.download="长明-思念计时-备份.json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
-    toast("备份导出好了，存到一个稳妥的地方");
+    toast(state.people.length>1
+      ? "备份导出好了，"+state.people.length+" 位亲人都在里面"
+      : "备份导出好了，存到一个稳妥的地方");
   });
   $("importFile").addEventListener("change", function(e){
     var file=e.target.files && e.target.files[0]; if(!file) return;
     var reader=new FileReader();
     reader.onload=function(){
       try{
-        var p=JSON.parse(reader.result);
-        if(!p||typeof p!=="object"||!("profile" in p)) throw new Error("bad");
-        var clean=sanitize(p); if(!clean) throw new Error("bad");
+        var clean=sanitizeAny(JSON.parse(reader.result));
+        if(!clean || clean.people.length===0) throw new Error("bad");
         state=clean;
-        save(); fillForm(); renderProfile(); renderLetters(); tick();
-        if(state.profile){ $("setupBody").classList.add("hidden"); $("toggleSetup").textContent="编辑纪念信息"; }
-        toast("备份带回来了，灯还是亮着的");
+        save();
+        goHome();
+        toast(state.people.length>1
+          ? "备份带回来了，"+state.people.length+" 盏灯都亮着"
+          : "备份带回来了，灯还是亮着的");
       }catch(err){ toast("这个文件不是长明的备份，再确认一下"); }
     };
     reader.readAsText(file);
@@ -744,24 +1235,24 @@
   var clearArmed=false, clearTimer=null;
   $("clearBtn").addEventListener("click", function(){
     if(!clearArmed){
-      clearArmed=true; this.textContent="再点一次，全部清除";
+      clearArmed=true;
+      this.textContent=state.people.length>1
+        ? "再点一次，清除全部 "+state.people.length+" 位亲人"
+        : "再点一次，全部清除";
       clearTimer=setTimeout(function(){clearArmed=false;$("clearBtn").textContent="清除全部记录";},3500);
       return;
     }
     clearTimeout(clearTimer); clearArmed=false; this.textContent="清除全部记录";
-    state={profile:null,letters:[],lights:0};
+    state={version:2, people:[]};
     try{ localStorage.removeItem(KEY); }catch(e){}
-    fillForm(); renderProfile(); renderLetters();
-    toast("都清除了。想他的时候，随时回来重新点灯");
-    window.scrollTo({top:0,behavior:"smooth"});
+    goHome();
+    toast("都清除了。想他们的时候，随时回来重新点灯");
   });
 
+  /* ---------- 开门：先读数据（含旧版迁移），再摆出首页 ---------- */
   load();
-  fillForm();
-  renderProfile();
-  renderLetters();
-  if(state.profile){ $("setupBody").classList.add("hidden"); }
-  tick();
+  lastDayKey=dayKey(new Date());
+  goHome();
   setInterval(tick, 1000);
 })();
 </script>
