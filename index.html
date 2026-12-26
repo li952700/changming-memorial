@@ -1463,5 +1463,87 @@
   apply(saved);
 })();
 </script>
+<!-- 自定义背景：选颜色 / 上传自己的图片（只存本机） -->
+<style>
+  #themePanel .custom{margin-top:14px;border-top:1px solid rgba(232,180,90,.25);padding-top:12px}
+  #themePanel .custom .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #themePanel input[type=color]{width:44px;height:36px;border:1px solid rgba(232,180,90,.5);border-radius:10px;background:transparent;cursor:pointer;padding:2px}
+  #themePanel .hint{color:#b8a888;font-size:12px;line-height:1.7;margin-top:8px}
+  body.custom-bg{background-size:cover;background-position:center;background-attachment:fixed}
+</style>
+<script>
+(function(){
+  "use strict";
+  var panel=document.getElementById("themePanel"); if(!panel) return;
+  var box=document.createElement("div"); box.className="custom";
+  box.innerHTML='<div class="row">'
+    +'<input id="bgColor" type="color" value="#1d1610" aria-label="自定义背景颜色">'
+    +'<button type="button" id="bgColorApply">用这个颜色</button>'
+    +'</div><div class="row" style="margin-top:10px">'
+    +'<label for="bgFile" style="cursor:pointer;border:1px solid rgba(232,180,90,.5);border-radius:12px;padding:10px 12px;font-size:14px">上传我的背景图</label>'
+    +'<input id="bgFile" type="file" accept="image/*" style="display:none">'
+    +'<button type="button" id="bgClear">不用自定义</button>'
+    +'</div><div class="hint">颜色和图片只存在你这台设备的浏览器里，不联网、不公开。</div>';
+  panel.appendChild(box);
+
+  function shade(hex,f){ /* 把颜色调暗，文字才看得清 */
+    var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    r=Math.round(r*f); g=Math.round(g*f); b=Math.round(b*f);
+    return "rgb("+r+","+g+","+b+")";
+  }
+  function applyColor(hex){
+    document.body.classList.remove("custom-bg");
+    document.body.style.background="radial-gradient(1100px 620px at 50% -8%,rgba(240,169,78,.16),transparent 62%),linear-gradient(180deg,"+shade(hex,1.25)+" 0%,"+hex+" 45%,"+shade(hex,0.55)+" 100%)";
+    localStorage.setItem("changming-bg-custom",JSON.stringify({type:"color",value:hex}));
+  }
+  function applyImage(url){
+    document.body.classList.add("custom-bg");
+    document.body.style.background="linear-gradient(rgba(10,8,6,.62),rgba(10,8,6,.78)),url("+url+")";
+    document.body.style.backgroundSize="cover";
+    document.body.style.backgroundPosition="center";
+    document.body.style.backgroundAttachment="fixed";
+  }
+  function idb(cb){
+    var req=indexedDB.open("changming-bg",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("files"); };
+    req.onsuccess=function(){ cb(req.result); };
+    req.onerror=function(){ cb(null); };
+  }
+  document.getElementById("bgColorApply").addEventListener("click",function(){
+    applyColor(document.getElementById("bgColor").value);
+  });
+  document.getElementById("bgFile").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    idb(function(db){ if(db) db.transaction("files","readwrite").objectStore("files").put(f,"bg"); });
+    localStorage.setItem("changming-bg-custom",JSON.stringify({type:"image"}));
+    applyImage(URL.createObjectURL(f));
+    e.target.value="";
+  });
+  document.getElementById("bgClear").addEventListener("click",function(){
+    localStorage.removeItem("changming-bg-custom");
+    document.body.classList.remove("custom-bg");
+    document.body.style.background="";
+  });
+  /* 选了预设样式就退出自定义 */
+  panel.addEventListener("click",function(e){
+    if(e.target.closest("button[data-theme]")){
+      localStorage.removeItem("changming-bg-custom");
+      document.body.classList.remove("custom-bg");
+      document.body.style.background="";
+    }
+  });
+  /* 打开页面时恢复自定义背景 */
+  try{
+    var saved=JSON.parse(localStorage.getItem("changming-bg-custom")||"null");
+    if(saved&&saved.type==="color") applyColor(saved.value);
+    else if(saved&&saved.type==="image"){
+      idb(function(db){ if(!db) return;
+        var req=db.transaction("files").objectStore("files").get("bg");
+        req.onsuccess=function(){ if(req.result) applyImage(URL.createObjectURL(req.result)); };
+      });
+    }
+  }catch(err){}
+})();
+</script>
 </body>
 </html>
