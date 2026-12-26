@@ -1555,5 +1555,128 @@
   });
 })();
 </script>
+<!-- 日常相册：每位亲人自己的照片墙，只存本机浏览器 -->
+<style>
+  #album{max-width:1020px;margin:36px auto 0;padding:0 4px;display:none}
+  #album.show{display:block}
+  #album h2{font-family:var(--hand);font-weight:400;font-size:32px;color:#f7ecd6;margin:0 0 6px;text-align:center}
+  #album .sub{text-align:center;color:var(--muted);font-size:13.5px;letter-spacing:.12em;margin-bottom:20px;line-height:1.9}
+  #album .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  #album figure{margin:0;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+  #album figure img{width:100%;height:180px;object-fit:cover;display:block;cursor:pointer}
+  #album .del{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.4);
+    background:rgba(20,14,8,.72);color:#f3e9d7;cursor:pointer;font-size:15px;line-height:1}
+  #album .add{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;border-radius:16px;
+    border:1px dashed rgba(232,197,145,.45);color:var(--gold);cursor:pointer;background:rgba(0,0,0,.14);text-align:center;padding:16px}
+  #album .add .plus{font-size:34px;line-height:1}
+  #album .add span{margin-top:10px;font-size:14px;letter-spacing:.14em}
+  #album .empty{text-align:center;color:var(--faint);font-size:14px;line-height:2;padding:8px 0 18px}
+  #lightbox{position:fixed;inset:0;z-index:80;background:rgba(8,6,4,.92);display:none;align-items:center;justify-content:center;padding:24px}
+  #lightbox.open{display:flex}
+  #lightbox img{max-width:min(920px,94vw);max-height:88vh;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.7)}
+</style>
+<section id="album" aria-label="日常相册">
+  <h2>日常相册</h2>
+  <div class="sub">他活着时候的日常，都收在这里。照片只存在你这台设备的浏览器里。</div>
+  <div class="empty" id="albumEmpty">还没有照片。把你拍到的他，一张一张放进来吧。</div>
+  <div class="grid" id="albumGrid"></div>
+  <input id="albumFile" type="file" accept="image/*" multiple style="display:none">
+</section>
+<div id="lightbox"><img alt="照片大图"></div>
+<script>
+(function(){
+  "use strict";
+  var album=document.getElementById("album"), grid=document.getElementById("albumGrid"),
+      empty=document.getElementById("albumEmpty"), fileEl=document.getElementById("albumFile"),
+      lightbox=document.getElementById("lightbox");
+  var currentName=null;
+
+  function idb(cb){
+    var req=indexedDB.open("changming-album",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true}); };
+    req.onsuccess=function(){ cb(req.result); };
+    req.onerror=function(){ cb(null); };
+  }
+  function listPhotos(name,cb){
+    idb(function(db){ if(!db){cb([]);return;}
+      var out=[], req=db.transaction("photos").objectStore("photos").openCursor();
+      req.onsuccess=function(){ var c=req.result;
+        if(c){ if(c.value.person===name) out.push(c.value); c.continue(); } else cb(out); };
+      req.onerror=function(){ cb(out); };
+    });
+  }
+  function render(){
+    if(!currentName) return;
+    listPhotos(currentName,function(photos){
+      grid.innerHTML="";
+      empty.style.display=photos.length?"none":"block";
+      photos.forEach(function(p){
+        var fig=document.createElement("figure");
+        var img=document.createElement("img"); img.src=URL.createObjectURL(p.blob); img.alt="日常照片";
+        img.addEventListener("click",function(){
+          lightbox.querySelector("img").src=img.src; lightbox.classList.add("open");
+        });
+        var del=document.createElement("button"); del.className="del"; del.type="button"; del.textContent="×";
+        del.setAttribute("aria-label","移走这张照片");
+        del.addEventListener("click",function(){
+          if(del.textContent!=="删"){ del.textContent="删"; setTimeout(function(){del.textContent="×";},3000); return; }
+          idb(function(db){ if(!db) return;
+            var tx=db.transaction("photos","readwrite");
+            tx.objectStore("photos").delete(p.id);
+            tx.oncomplete=render;
+          });
+        });
+        fig.appendChild(img); fig.appendChild(del); grid.appendChild(fig);
+      });
+      var add=document.createElement("label"); add.className="add"; add.setAttribute("for","albumFile");
+      add.innerHTML='<div class="plus">+</div><span>放照片进来</span>';
+      grid.appendChild(add);
+    });
+  }
+  /* 上传时先把照片压小一点，存得多也不占地方 */
+  function compress(file,cb){
+    var img=new Image();
+    img.onload=function(){
+      var max=1400, scale=Math.min(1,max/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      c.toBlob(function(b){ cb(b||file); },"image/jpeg",0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror=function(){ cb(file); };
+    img.src=URL.createObjectURL(file);
+  }
+  fileEl.addEventListener("change",function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]); if(!files.length||!currentName) return;
+    var done=0;
+    files.forEach(function(f){
+      compress(f,function(blob){
+        idb(function(db){ if(!db) return;
+          var tx=db.transaction("photos","readwrite");
+          tx.objectStore("photos").add({person:currentName,blob:blob,at:Date.now()});
+          tx.oncomplete=function(){ if(++done===files.length) render(); };
+        });
+      });
+    });
+    e.target.value="";
+  });
+  lightbox.addEventListener("click",function(){ lightbox.classList.remove("open"); });
+
+  /* 看当前打开的是谁的页面：有名字就把相册摆出来，回到首页就收起 */
+  function check(){
+    var nameEl=document.querySelector(".who .name");
+    var name=nameEl&&nameEl.offsetParent!==null?nameEl.textContent.trim():null;
+    if(name!==currentName){ currentName=name; if(name) render(); }
+    album.classList.toggle("show",!!name);
+    if(name&&album.parentNode!==document.querySelector("main")){
+      document.querySelector("main").appendChild(album);
+    }
+  }
+  new MutationObserver(check).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});
+  setInterval(check,1200);
+  check();
+})();
+</script>
 </body>
 </html>
