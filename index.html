@@ -1678,5 +1678,92 @@
   check();
 })();
 </script>
+<!-- 备份升级：相册照片一起打包，导入时一起回来 -->
+<script>
+(function(){
+  "use strict";
+  function idb(cb){
+    var req=indexedDB.open("changming-album",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true}); };
+    req.onsuccess=function(){ cb(req.result); };
+    req.onerror=function(){ cb(null); };
+  }
+  function allPhotos(cb){
+    idb(function(db){ if(!db){cb([]);return;}
+      var out=[], req=db.transaction("photos").objectStore("photos").openCursor();
+      req.onsuccess=function(){ var c=req.result;
+        if(c){ out.push(c.value); c.continue(); } else cb(out); };
+      req.onerror=function(){ cb(out); };
+    });
+  }
+  function blobToDataURL(blob,cb){
+    var r=new FileReader(); r.onload=function(){ cb(r.result); }; r.onerror=function(){ cb(null); };
+    r.readAsDataURL(blob);
+  }
+  /* 导出：拦下原来的导出，把相册照片转成文字一起装进备份文件 */
+  document.addEventListener("click",function(e){
+    if(!e.target.closest("#exportBtn")) return;
+    e.preventDefault(); e.stopPropagation();
+    var state=null;
+    try{ state=JSON.parse(localStorage.getItem("changming-v1")||"null"); }catch(err){}
+    var people=state&&Array.isArray(state.people)?state.people:[];
+    allPhotos(function(photos){
+      var album=[], done=0;
+      function finish(){
+        var data={version:3,exportedAt:new Date().toISOString(),people:people,album:album};
+        var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+        var a=document.createElement("a");
+        a.href=URL.createObjectURL(blob);
+        a.download="长明-思念计时-备份.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      }
+      if(!photos.length){ finish(); return; }
+      photos.forEach(function(p){
+        blobToDataURL(p.blob,function(url){
+          if(url) album.push({person:p.person,at:p.at||null,data:url});
+          if(++done===photos.length) finish();
+        });
+      });
+    });
+  },true);
+  /* 导入：认带相册的新备份，也认以前的旧备份 */
+  document.addEventListener("change",function(e){
+    if(e.target.id!=="importFile") return;
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    e.preventDefault(); e.stopPropagation();
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(reader.result);
+        var people=Array.isArray(data.people)?data.people:null;
+        if(!people&&data.profile){ /* 最旧的单人备份 */
+          people=[{id:"p1",name:data.profile.name||"",quote:data.profile.quote||"",
+            birth:data.profile.birth||null,depart:data.profile.depart||null,
+            photo:data.profile.photo||null,letters:data.letters||[],lights:data.lights||0}];
+        }
+        if(!people||!people.length) throw new Error("bad");
+        localStorage.setItem("changming-v1",JSON.stringify({version:2,people:people}));
+        var album=Array.isArray(data.album)?data.album:[];
+        if(!album.length){ location.reload(); return; }
+        idb(function(db){ if(!db){ location.reload(); return; }
+          var tx=db.transaction("photos","readwrite"), store=tx.objectStore("photos");
+          store.clear();
+          album.forEach(function(item){
+            if(!item||typeof item.data!=="string") return;
+            fetch(item.data).then(function(r){return r.blob();}).then(function(blob){
+              var t2=db.transaction("photos","readwrite");
+              t2.objectStore("photos").add({person:item.person,blob:blob,at:item.at||Date.now()});
+            });
+          });
+          setTimeout(function(){ location.reload(); },900);
+        });
+      }catch(err){ alert("这个文件不是长明的备份，再确认一下"); }
+    };
+    reader.readAsText(file);
+    e.target.value="";
+  },true);
+})();
+</script>
 </body>
 </html>
