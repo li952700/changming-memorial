@@ -21,8 +21,10 @@
 
 ## 使用
 
-直接用浏览器打开 `index.html` 即可。部署到 GitHub Pages 后，可通过网址在手机和电脑上打开。
+在线打开：https://li952700.github.io/changming-memorial/
 
-## 说明
+也可以直接用浏览器打开 `index.html`。
 
-本项目目前为私有开发中，后续计划以 MIT 协议开源。
+## 开源协议
+
+MIT License，见 [LICENSE](LICENSE)。
