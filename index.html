@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>长明 · 思念计时</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14100d; --bg2:#1d1610; --panel:rgba(255,244,224,.055); --panel2:rgba(255,244,224,.085);
+    --line:rgba(232,197,145,.18); --ink:#f3e7d3; --muted:#c9b69a; --faint:#9c8a72;
+    --gold:#e8c591; --amber:#f0a94e; --flame:#ffd98a; --rose:#c98a6b;
+    --serif:"Noto Serif SC","Songti SC","STSong",serif;
+    --hand:"Ma Shan Zheng","Noto Serif SC",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink); font-family:var(--serif);
+    background:
+      radial-gradient(1100px 620px at 50% -8%, rgba(240,169,78,.20), transparent 62%),
+      radial-gradient(800px 500px at 88% 32%, rgba(160,96,52,.13), transparent 60%),
+      radial-gradient(700px 520px at 8% 68%, rgba(96,72,110,.12), transparent 60%),
+      linear-gradient(180deg,#191209 0%, var(--bg) 42%, #100c09 100%);
+    min-height:100vh; overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  #stars{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  #stars i{position:absolute; border-radius:50%; background:#ffe9c4; opacity:.25; animation:twinkle var(--d,3s) ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.08; transform:scale(.75)}to{opacity:.75; transform:scale(1.15)}}
+  .moon{position:fixed; top:34px; right:5vw; width:54px; height:54px; border-radius:50%; z-index:0; pointer-events:none;
+    background:radial-gradient(circle at 38% 36%, #fff6dd, #ecd3a0 58%, #d9b678);
+    box-shadow:0 0 34px 8px rgba(240,205,140,.28), 0 0 110px 30px rgba(240,205,140,.10); opacity:.92}
+  .moon::after{content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 66% 62%, rgba(180,140,80,.20) 0 12%, transparent 13%),
+               radial-gradient(circle at 30% 70%, rgba(180,140,80,.16) 0 9%, transparent 10%)}
+  main{position:relative; z-index:1; max-width:1020px; margin:0 auto; padding:34px 20px 70px}
+  button,input,textarea{font:inherit}
+  button{min-height:44px; cursor:pointer}
+  :focus-visible{outline:2px solid var(--amber); outline-offset:3px; border-radius:6px}
+
+  .top{text-align:center; margin-bottom:6px}
+  .top .seal{display:inline-grid; place-items:center; width:34px; height:34px; border:1px solid rgba(201,138,107,.65);
+    color:#e2a583; font-size:15px; border-radius:5px; transform:rotate(-3deg); background:rgba(160,80,50,.12)}
+  .top h1{margin:12px 0 4px; font-size:15px; font-weight:600; letter-spacing:.55em; text-indent:.55em; color:var(--gold)}
+  .top p{margin:0; color:var(--faint); font-size:13px; letter-spacing:.22em; text-indent:.22em}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid; grid-template-columns:1fr; gap:8px; align-items:center; padding:26px 0 8px}
+  @media(min-width:820px){ .hero{grid-template-columns:340px 1fr; gap:34px; padding-top:38px} }
+  .portrait-wrap{display:flex; flex-direction:column; align-items:center; text-align:center; order:2}
+  @media(min-width:820px){ .portrait-wrap{order:1} }
+  .portrait{width:min(240px,62vw); aspect-ratio:3/3.9; border-radius:999px 999px 18px 18px; overflow:hidden; position:relative;
+    border:1px solid rgba(232,197,145,.45); background:linear-gradient(180deg,#2b2015,#1b140e);
+    box-shadow:0 24px 60px rgba(0,0,0,.5), 0 0 0 7px rgba(232,197,145,.06), 0 0 70px rgba(240,169,78,.14)}
+  .portrait img{width:100%; height:100%; object-fit:cover; display:block; filter:sepia(.16) saturate(.92)}
+  .portrait .empty{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:26px; color:var(--faint)}
+  .portrait .empty .glyph{font-family:var(--hand); font-size:52px; color:rgba(232,197,145,.55); line-height:1}
+  .portrait .empty span{font-size:13px; line-height:1.8; letter-spacing:.08em}
+  .who{margin-top:20px}
+  .who .name{font-family:var(--hand); font-size:clamp(34px,6vw,44px); line-height:1.15; color:#f7ecd6}
+  .who .dates{margin-top:8px; color:var(--muted); font-size:13.5px; letter-spacing:.14em}
+  .who .lifespan{margin-top:5px; color:var(--faint); font-size:12.5px; letter-spacing:.1em}
+  .quote{margin:18px auto 0; max-width:300px; color:#e9d3ab; font-size:15.5px; line-height:1.9}
+  .quote::before{content:"“"; color:var(--amber); font-size:20px}
+  .quote::after{content:"”"; color:var(--amber); font-size:20px}
+
+  .lamp-side{text-align:center; order:1; position:relative}
+  @media(min-width:820px){ .lamp-side{order:2} }
+  .halo{position:absolute; left:50%; top:6px; transform:translateX(-50%); width:min(430px,88vw); aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,190,95,.34) 0%, rgba(240,150,60,.15) 38%, transparent 68%);
+    animation:breathe 4.6s ease-in-out infinite; pointer-events:none}
+  @keyframes breathe{0%,100%{opacity:.72; transform:translateX(-50%) scale(.97)}50%{opacity:1; transform:translateX(-50%) scale(1.04)}}
+  .candle-btn{position:relative; background:none; border:0; padding:14px 30px 2px; -webkit-tap-highlight-color:transparent}
+  .candle{position:relative; width:120px; height:238px; margin:0 auto}
+  .flame{position:absolute; left:50%; top:0; width:34px; height:66px; transform-origin:50% 100%;
+    transform:translateX(-50%); animation:flicker 2.7s ease-in-out infinite}
+  .flame .outer{position:absolute; inset:0; border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    background:radial-gradient(ellipse at 50% 78%, #fff3cf 0%, #ffd98a 30%, #f59b3c 62%, rgba(214,96,26,.0) 78%);
+    filter:blur(1.5px)}
+  .flame .core{position:absolute; left:50%; bottom:5px; width:13px; height:30px; transform:translateX(-50%);
+    border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(ellipse at 50% 80%, #ffffff, #ffeec0 55%, rgba(255,214,130,0) 82%)}
+  .flame .blue{position:absolute; left:50%; bottom:-3px; width:15px; height:12px; transform:translateX(-50%);
+    border-radius:50%; background:radial-gradient(ellipse, rgba(120,160,255,.75), transparent 72%); filter:blur(2px)}
+  @keyframes flicker{
+    0%,100%{transform:translateX(-50%) rotate(-1.6deg) scale(1,1)}
+    22%{transform:translateX(-52%) rotate(1.8deg) scale(.96,1.06)}
+    45%{transform:translateX(-48%) rotate(-2.6deg) scale(1.03,.95)}
+    68%{transform:translateX(-51%) rotate(2.4deg) scale(.95,1.08)}
+    84%{transform:translateX(-49%) rotate(-1deg) scale(1.01,.99)}
+  }
+  .wick{position:absolute; left:50%; top:60px; width:3px; height:14px; transform:translateX(-50%);
+    background:linear-gradient(180deg,#241407,#4a2c10); border-radius:2px}
+  .wax{position:absolute; left:50%; top:72px; transform:translateX(-50%); width:74px; height:128px;
+    border-radius:10px 10px 7px 7px;
+    background:linear-gradient(90deg,#b99a6d 0%, #eadfc6 18%, #fbf3df 42%, #f3e4c6 68%, #c8a878 100%);
+    box-shadow:inset 0 -26px 30px rgba(150,100,50,.28), inset 0 8px 12px rgba(255,255,255,.55), 0 18px 34px rgba(0,0,0,.45)}
+  .wax::before{content:""; position:absolute; top:-7px; left:6px; right:6px; height:16px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 45%, #fff8e6, #f0dcb4 62%, #d9bd8c);
+    box-shadow:inset 0 0 10px rgba(240,170,80,.75)}
+  .wax .drip{position:absolute; top:2px; width:9px; border-radius:0 0 7px 7px;
+    background:linear-gradient(180deg,#fdf6e2,#ecd9b2)}
+  .dish{position:absolute; left:50%; bottom:6px; transform:translateX(-50%); width:128px; height:24px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 32%, #6d5233, #3c2b18 58%, #241809);
+    box-shadow:0 14px 28px rgba(0,0,0,.55), inset 0 2px 3px rgba(255,220,160,.35)}
+  .dish::after{content:""; position:absolute; left:50%; bottom:-13px; transform:translateX(-50%); width:56px; height:14px;
+    border-radius:0 0 12px 12px; background:linear-gradient(180deg,#3a2a16,#20150a)}
+  .glow-pool{width:min(330px,80vw); height:44px; margin:20px auto 0; border-radius:50%;
+    background:radial-gradient(ellipse, rgba(255,190,100,.30), transparent 70%); filter:blur(3px)}
+  .spark{position:absolute; left:50%; top:26px; width:7px; height:7px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle,#fff6da,#f5b254); box-shadow:0 0 14px 4px rgba(245,178,84,.65);
+    animation:rise 2.6s ease-out forwards}
+  @keyframes rise{0%{opacity:0; transform:translate(-50%,0) scale(.6)}
+    14%{opacity:1}100%{opacity:0; transform:translate(calc(-50% + var(--dx,0px)),-150px) scale(1.25)}}
+  .lamp-hint{color:var(--faint); font-size:12.5px; letter-spacing:.24em; text-indent:.24em; margin-top:2px}
+  .lamp-count{margin-top:7px; color:var(--muted); font-size:13px; letter-spacing:.1em}
+  .lamp-count b{color:var(--gold); font-weight:600}
+
+  .poem{margin:26px auto 0; max-width:620px; text-align:center}
+  .poem .main-line{font-size:clamp(21px,4.6vw,30px); line-height:1.75; font-weight:600; color:#f8eeda}
+  .poem .main-line .num{color:var(--flame); font-weight:900; padding:0 .08em}
+  .poem .sub-line{margin-top:12px; color:var(--muted); font-size:15px; line-height:1.95}
+  .ticker{margin-top:18px; display:inline-flex; flex-wrap:wrap; justify-content:center; gap:8px 16px;
+    padding:10px 20px; border:1px solid var(--line); border-radius:999px; background:rgba(0,0,0,.22);
+    color:var(--muted); font-size:13.5px; letter-spacing:.08em}
+  .ticker b{color:#f3ddae; font-weight:600; font-variant-numeric:tabular-nums}
+  .ticker .dot{color:var(--amber)}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:44px}
+  @media(min-width:820px){ .cards{grid-template-columns:repeat(4,1fr)} }
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+    border-radius:18px; padding:22px 18px 18px; text-align:center}
+  .card .medal{width:46px; height:46px; margin:0 auto 12px; display:grid; place-items:center; border-radius:50%;
+    border:1px solid rgba(232,197,145,.5); color:var(--gold); font-size:19px; font-weight:700;
+    background:radial-gradient(circle at 40% 32%, rgba(255,220,160,.20), rgba(255,220,160,.03))}
+  .card .value{font-size:clamp(24px,4.4vw,31px); font-weight:900; color:#f8eeda; line-height:1.2; font-variant-numeric:tabular-nums}
+  .card .value small{font-size:14px; font-weight:600; color:var(--gold); margin-left:3px}
+  .card .label{margin-top:7px; font-size:14px; letter-spacing:.3em; text-indent:.3em; color:#e6d2ac}
+  .card .note{margin-top:6px; font-size:12.5px; line-height:1.75; color:var(--faint)}
+
+  /* ---------- sections ---------- */
+  .cols{display:grid; grid-template-columns:1fr; gap:18px; margin-top:18px}
+  @media(min-width:820px){ .cols{grid-template-columns:1fr 1.25fr} }
+  .panel{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line);
+    border-radius:20px; padding:26px 24px}
+  .panel h2{margin:0 0 6px; font-size:18px; font-weight:700; letter-spacing:.34em; color:#f3e2c2}
+  .panel .lede{margin:0 0 18px; color:var(--faint); font-size:13px; line-height:1.85}
+  .day{display:flex; align-items:center; gap:16px; padding:15px 16px; border-radius:14px; margin-bottom:10px;
+    background:rgba(0,0,0,.20); border:1px solid rgba(232,197,145,.12)}
+  .day.next{border-color:rgba(240,169,78,.55); background:linear-gradient(90deg,rgba(240,169,78,.14),rgba(0,0,0,.18))}
+  .day .when{flex:0 0 auto; text-align:center; min-width:64px}
+  .day .when .big{font-size:23px; font-weight:900; color:var(--flame); line-height:1.15; font-variant-numeric:tabular-nums}
+  .day .when .small{font-size:11.5px; color:var(--muted); letter-spacing:.18em; margin-top:2px}
+  .day .what{min-width:0}
+  .day .what .t{font-size:15.5px; font-weight:600; color:#f5e8cf}
+  .day .what .d{margin-top:3px; font-size:12.5px; color:var(--faint); letter-spacing:.06em}
+  .day .tag{margin-left:auto; flex:0 0 auto; font-size:11px; letter-spacing:.2em; color:#1c1206;
+    background:linear-gradient(180deg,#f6cd8d,#eda94f); padding:4px 10px 4px 12px; border-radius:999px; font-weight:700}
+  .gentle{color:var(--muted); font-size:14px; line-height:2; text-align:center; padding:16px 8px}
+
+  textarea,input[type="text"],input[type="date"],input[type="datetime-local"]{
+    width:100%; color:var(--ink); background:rgba(0,0,0,.28); border:1px solid var(--line);
+    border-radius:12px; padding:13px 15px; font-size:15px; color-scheme:dark}
+  textarea{resize:vertical; min-height:96px; line-height:1.85}
+  textarea::placeholder,input::placeholder{color:#7d6c55}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:999px;
+    padding:11px 26px; font-size:14.5px; letter-spacing:.16em; text-indent:.08em; border:1px solid transparent;
+    transition:transform .15s ease, box-shadow .15s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:linear-gradient(180deg,#f7d194,#eaa54c); color:#2a1806; font-weight:700;
+    box-shadow:0 10px 26px rgba(234,165,76,.28)}
+  .btn-ghost{background:transparent; border-color:var(--line); color:var(--muted)}
+  .btn-ghost:hover{color:var(--ink); border-color:rgba(232,197,145,.45)}
+  .btn-danger{background:transparent; border-color:rgba(201,110,90,.5); color:#e0a08c}
+  .letter-actions{display:flex; justify-content:flex-end; margin-top:12px}
+  .letters{margin-top:20px; display:flex; flex-direction:column; gap:12px}
+  .letter{position:relative; padding:16px 18px 14px; border-radius:14px; background:rgba(0,0,0,.20);
+    border:1px solid rgba(232,197,145,.12)}
+  .letter .meta{display:flex; align-items:center; gap:10px; color:var(--faint); font-size:12px; letter-spacing:.14em}
+  .letter .meta .flame-dot{width:7px; height:11px; border-radius:50% 50% 50% 50%/62% 62% 38% 38%;
+    background:radial-gradient(ellipse at 50% 78%, #fff3cf, #f59b3c 75%)}
+  .letter .body{margin-top:9px; font-size:15px; line-height:1.95; color:#efe0c6; white-space:pre-wrap; word-break:break-word}
+  .letter .del{position:absolute; top:6px; right:6px; min-height:36px; min-width:44px; padding:6px 10px;
+    background:none; border:0; color:#8a7660; font-size:12.5px; letter-spacing:.1em}
+  .letter .del:hover{color:#e0a08c}
+
+  /* ---------- setup form ---------- */
+  .setup{margin-top:18px}
+  .setup-head{display:flex; flex-wrap:wrap; align-items:center; gap:12px}
+  .setup-head h2{margin:0; font-size:18px; letter-spacing:.34em; color:#f3e2c2}
+  .setup-head .spacer{flex:1}
+  .form-grid{display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px}
+  @media(min-width:700px){ .form-grid{grid-template-columns:1fr 1fr} .form-grid .wide{grid-column:1/-1} }
+  label.field{display:block}
+  label.field .cap{display:block; margin-bottom:8px; font-size:13.5px; letter-spacing:.2em; color:#e2cda6}
+  label.field .cap em{font-style:normal; color:var(--faint); letter-spacing:.05em; font-size:12px; margin-left:6px}
+  .photo-row{display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .photo-thumb{width:64px; height:80px; border-radius:32px 32px 10px 10px; overflow:hidden; flex:0 0 auto;
+    border:1px solid rgba(232,197,145,.4); background:#241a10; display:grid; place-items:center; color:var(--faint); font-size:12px}
+  .photo-thumb img{width:100%; height:100%; object-fit:cover; display:block}
+  input[type="file"]{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden}
+  .file-label{display:inline-flex; align-items:center; min-height:44px; padding:10px 22px; border-radius:999px;
+    border:1px solid var(--line); color:var(--muted); font-size:14px; letter-spacing:.12em; cursor:pointer}
+  .file-label:hover{color:var(--ink)}
+  .form-actions{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:22px}
+  .save-note{color:var(--faint); font-size:12.5px; line-height:1.8}
+  .error{display:none; margin-top:16px; padding:12px 16px; border-radius:12px; font-size:13.5px; line-height:1.8;
+    color:#f0c4ae; background:rgba(170,80,55,.14); border:1px solid rgba(201,110,90,.4)}
+  .error.show{display:block}
+  .toast{position:fixed; left:50%; bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px); z-index:5; padding:12px 24px; border-radius:999px; font-size:14px; letter-spacing:.1em;
+    color:#2a1806; font-weight:600; background:linear-gradient(180deg,#f7d194,#eaa54c);
+    box-shadow:0 14px 34px rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease;
+    max-width:calc(100vw - 40px); text-align:center}
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+  footer{margin-top:52px; text-align:center; color:#77664f; font-size:12.5px; line-height:2.1; letter-spacing:.14em}
+  footer .verse{font-family:var(--hand); font-size:19px; color:#a68d68; letter-spacing:.06em}
+  .hidden{display:none !important}
+  @media (prefers-reduced-motion: reduce){
+    .flame,.halo,#stars i,.spark{animation:none !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div id="stars" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+
+<main>
+  <div class="top">
+    <span class="seal" aria-hidden="true">念</span>
+    <h1>长明 · 思念计时</h1>
+    <p>灯 还 亮 着 人 就 没 有 走 远</p>
+  </div>
+
+  <section class="hero">
+    <div class="portrait-wrap">
+      <div class="portrait" id="portraitBox">
+        <div class="empty" id="portraitEmpty">
+          <div class="glyph">思</div>
+          <span>这里会放上他的照片<br>像把他请回灯下坐一坐</span>
+        </div>
+        <img id="portraitImg" class="hidden" alt="亲人的照片">
+      </div>
+      <div class="who">
+        <div class="name" id="whoName">一位亲人</div>
+        <div class="dates" id="whoDates"></div>
+        <div class="lifespan" id="whoLifespan"></div>
+      </div>
+      <p class="quote hidden" id="whoQuote"></p>
+    </div>
+
+    <div class="lamp-side">
+      <div class="halo" aria-hidden="true"></div>
+      <button class="candle-btn" id="candleBtn" type="button" aria-label="为他添一盏灯">
+        <span class="candle" aria-hidden="true" style="display:block">
+          <span class="flame"><span class="outer"></span><span class="core"></span><span class="blue"></span></span>
+          <span class="wick"></span>
+          <span class="wax">
+            <span class="drip" style="left:10px;height:34px"></span>
+            <span class="drip" style="right:12px;height:22px"></span>
+            <span class="drip" style="left:30px;height:16px;width:7px"></span>
+          </span>
+          <span class="dish"></span>
+        </span>
+      </button>
+      <div class="glow-pool" aria-hidden="true"></div>
+      <div class="lamp-hint">轻 轻 点 一 下 蜡 烛</div>
+      <div class="lamp-count" id="lampCount"></div>
+
+      <div class="poem">
+        <div class="main-line" id="mainLine">这盏灯，先为你心里那个人亮着。</div>
+        <div class="sub-line" id="subLine">把他的称呼和离开的日子写下来，<br>往后的日夜、春秋和月圆，这里都替你记着。</div>
+        <div class="ticker hidden" id="ticker" aria-live="off">
+          <span>今天是他离开的第 <b id="tickDay">—</b> 天</span>
+          <span class="dot">·</span>
+          <span>已走过 <b id="tickClock">—</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards hidden" id="cards" aria-label="思念的刻度">
+    <div class="card">
+      <div class="medal">日</div>
+      <div class="value"><span id="cardDays">—</span><small>个日夜</small></div>
+      <div class="label">日 夜</div>
+      <div class="note">每一个清晨醒来，<br>都先想起他一次</div>
+    </div>
+    <div class="card">
+      <div class="medal">春</div>
+      <div class="value"><span id="cardYears">—</span><small>轮春秋</small></div>
+      <div class="label">春 秋</div>
+      <div class="note" id="cardYearsNote">草木枯了又青，<br>他的位置一直留着</div>
+    </div>
+    <div class="card">
+      <div class="medal">月</div>
+      <div class="value"><span id="cardMoons">—</span><small>次月圆</small></div>
+      <div class="label">月 圆</div>
+      <div class="note">月亮圆了又缺，<br>缺了又圆</div>
+    </div>
+    <div class="card">
+      <div class="medal">星</div>
+      <div class="value"><span id="cardStars">—</span><small>颗星</small></div>
+      <div class="label">星 辰</div>
+      <div class="note">走过的每一个小时，<br>天上多亮一颗星</div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel" aria-label="下一个重要日子">
+      <h2>重 要 日 子</h2>
+      <p class="lede">百日、周年、他的生日——到了日子，提前陪你记着。</p>
+      <div id="dayList"><div class="gentle">写下他离开的日子之后，<br>这里会排好下一个要去看他的日子。</div></div>
+    </section>
+
+    <section class="panel" aria-label="写给他的话">
+      <h2>写 给 他 的 话</h2>
+      <p class="lede">想起他的小事、没来得及说的话，都可以留在这里。按日子收好，像一本只属于你们的册子。</p>
+      <textarea id="letterText" placeholder="今天想跟他说什么？比如：院子里的石榴熟了，第一颗还是想留给你……" aria-label="写给他的话"></textarea>
+      <div class="letter-actions">
+        <button class="btn btn-primary" id="addLetter" type="button">收进册子里</button>
+      </div>
+      <div class="letters" id="letters"></div>
+    </section>
+  </div>
+
+  <section class="panel setup" id="setupPanel" aria-label="纪念信息">
+    <div class="setup-head">
+      <h2 id="setupTitle">点 亮 这 盏 灯</h2>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost hidden" id="toggleSetup" type="button">编辑纪念信息</button>
+    </div>
+    <div id="setupBody">
+      <p class="lede" style="margin-top:10px">称呼和离开的日子是必须的，其余都可以慢慢补。照片、名字和你写的话，只保存在这台设备的浏览器里，不会上传到任何地方。</p>
+      <form id="profileForm" novalidate>
+        <div class="form-grid">
+          <label class="field">
+            <span class="cap">他的称呼<em>比如：爷爷、妈妈、外公</em></span>
+            <input type="text" id="fName" maxlength="20" placeholder="你平时怎么叫他" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="cap">他常说的一句话<em>可选</em></span>
+            <input type="text" id="fQuote" maxlength="60" placeholder="比如：吃饱了再说，天大的事" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="cap">出生日期<em>可选，填了会记他的生日</em></span>
+            <input type="date" id="fBirth">
+          </label>
+          <label class="field">
+            <span class="cap">离开的日期和时间</span>
+            <input type="datetime-local" id="fDepart">
+          </label>
+          <div class="field wide">
+            <span class="cap" style="display:block;margin-bottom:8px;font-size:13.5px;letter-spacing:.2em;color:#e2cda6">他的照片<em style="font-style:normal;color:var(--faint);letter-spacing:.05em;font-size:12px;margin-left:6px">可选，只存在这台设备里</em></span>
+            <div class="photo-row">
+              <div class="photo-thumb" id="photoThumb">未选</div>
+              <label class="file-label" for="fPhoto">选一张照片</label>
+              <input type="file" id="fPhoto" accept="image/*">
+              <button class="btn btn-ghost hidden" id="removePhoto" type="button">移除照片</button>
+            </div>
+          </div>
+        </div>
+        <div class="error" id="formError" role="alert"></div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="saveBtn">点亮这盏灯</button>
+          <span class="save-note">保存后只留在这台设备的浏览器中。<br>换手机或清理浏览器前，记得在下面导出一份备份。</span>
+        </div>
+      </form>
+      <div class="form-actions" style="border-top:1px solid var(--line); padding-top:20px; margin-top:24px">
+        <button class="btn btn-ghost" id="exportBtn" type="button">导出备份</button>
+        <label class="file-label" for="importFile">导入备份</label>
+        <input type="file" id="importFile" accept="application/json,.json">
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn btn-danger" id="clearBtn" type="button">清除全部记录</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="verse">愿灯长明，愿人长念。</div>
+    <div>这盏灯只在你的设备上亮着 · 记得偶尔导出备份，带他去任何地方</div>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "changming-v1";
+  var state = { profile:null, letters:[], lights:0 };
+  var pendingPhoto = null; // dataURL chosen in form, not yet saved; "" means remove
+
+  function $(id){ return document.getElementById(id); }
+  function sanitize(p){
+    if(!p || typeof p!=="object") return null;
+    var prof=null;
+    if(p.profile && typeof p.profile==="object" && typeof p.profile.name==="string" && typeof p.profile.depart==="string" && !isNaN(new Date(p.profile.depart))){
+      prof={
+        name:p.profile.name.slice(0,20),
+        quote:typeof p.profile.quote==="string"?p.profile.quote.slice(0,60):"",
+        birth:(typeof p.profile.birth==="string" && /^\d{4}-\d{2}-\d{2}$/.test(p.profile.birth))?p.profile.birth:null,
+        depart:new Date(p.profile.depart).toISOString(),
+        photo:(typeof p.profile.photo==="string" && p.profile.photo.indexOf("data:image/")===0)?p.profile.photo:null
+      };
+    }
+    var letters=[];
+    if(Array.isArray(p.letters)){
+      p.letters.forEach(function(l,i){
+        if(l && typeof l.text==="string" && isFinite(Number(l.at))){
+          letters.push({id:isFinite(Number(l.id))?Number(l.id):(Number(l.at)+i), at:Number(l.at), text:l.text.slice(0,5000)});
+        }
+      });
+    }
+    return {profile:prof, letters:letters, lights:isFinite(Number(p.lights))?Math.max(0,Math.floor(Number(p.lights))):0};
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var s=sanitize(JSON.parse(raw)); if(s) state=s; }
+    }catch(e){}
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch(e){ toast("这台设备的存储空间不够了，照片可能太大了"); return false; }
+  }
+  var toastTimer=null;
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2600);
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function fmt(n){ return Math.floor(n).toLocaleString("zh-CN"); }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function dateCN(d){ return d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日"; }
+  function dateDot(d){ return d.getFullYear()+"."+pad(d.getMonth()+1)+"."+pad(d.getDate()); }
+  function startOfDay(d){ var x=new Date(d); x.setHours(0,0,0,0); return x; }
+  function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+
+  /* stars */
+  (function stars(){
+    var box=$("stars"), html="";
+    for(var i=0;i<150;i++){
+      var s=(Math.random()*1.9+0.7).toFixed(1);
+      html+='<i style="left:'+(Math.random()*100).toFixed(2)+'%;top:'+(Math.random()*100).toFixed(2)+'%;width:'+s+'px;height:'+s+'px;--d:'+(2.2+Math.random()*3.4).toFixed(2)+'s;animation-delay:-'+(Math.random()*4).toFixed(2)+'s"></i>';
+    }
+    box.innerHTML=html;
+  })();
+
+  /* calendar Y/M/D difference */
+  function ymdDiff(from, to){
+    var y=to.getFullYear()-from.getFullYear(), m=to.getMonth()-from.getMonth(), d=to.getDate()-from.getDate();
+    if(d<0){ m--; var prev=new Date(to.getFullYear(), to.getMonth(), 0).getDate(); d+=prev; }
+    if(m<0){ y--; m+=12; }
+    return {y:y,m:m,d:d};
+  }
+  function poeticSpan(diff, totalDays, totalHours){
+    if(totalDays<1){
+      if(totalHours<1) return "才刚刚离开，灯还热着";
+      return "离开还不到一天，走了 <span class='num'>"+Math.floor(totalHours)+"</span> 个小时";
+    }
+    var parts=[];
+    if(diff.y>0) parts.push("<span class='num'>"+diff.y+"</span> 年");
+    if(diff.m>0) parts.push("<span class='num'>"+diff.m+"</span> 个月");
+    if(diff.d>0 || parts.length===0) parts.push("<span class='num'>"+diff.d+"</span> 天");
+    return "已经走过 " + parts.join(" ");
+  }
+
+  function nextAnnual(month, day, today){
+    var cand=new Date(today.getFullYear(), month, day);
+    if(startOfDay(cand) < startOfDay(today)) cand=new Date(today.getFullYear()+1, month, day);
+    return cand;
+  }
+  function importantDays(profile, now){
+    var dep=new Date(profile.depart), list=[];
+    var bai=new Date(startOfDay(dep).getTime()+99*86400000);
+    if(daysBetween(now,bai)>=0){
+      list.push({date:bai, title:"百日", desc:dateCN(bai)+" · 他离开的第 100 天，去看看他"});
+    }
+    var ann=nextAnnual(dep.getMonth(), dep.getDate(), now);
+    var years=ann.getFullYear()-dep.getFullYear();
+    if(years<1){ ann=new Date(ann.getFullYear()+1, dep.getMonth(), dep.getDate()); years=ann.getFullYear()-dep.getFullYear(); }
+    list.push({date:ann, title:years+" 周年纪念日", desc:dateCN(ann)+" · 他离开整整 "+years+" 年的那一天"});
+    if(profile.birth){
+      var b=new Date(profile.birth+"T00:00:00");
+      if(!isNaN(b)){
+        var bd=nextAnnual(b.getMonth(), b.getDate(), now);
+        var age=bd.getFullYear()-b.getFullYear();
+        list.push({date:bd, title:"他的生日", desc:dateCN(bd)+" · 若还在，今年 "+age+" 岁，记得给他留一块蛋糕"});
+      }
+    }
+    list.sort(function(a,b){ return a.date-b.date; });
+    return list;
+  }
+
+  function renderDays(profile, now){
+    var box=$("dayList");
+    if(!profile){
+      box.innerHTML='<div class="gentle">写下他离开的日子之后，<br>这里会排好下一个要去看他的日子。</div>';
+      return;
+    }
+    var list=importantDays(profile, now), html="";
+    list.forEach(function(item,i){
+      var left=daysBetween(now,item.date);
+      var big, small;
+      if(left===0){ big="今天"; small="就是今天"; }
+      else if(left===1){ big="明天"; small="就是明天"; }
+      else { big=left; small="天之后"; }
+      html+='<div class="day'+(i===0?" next":"")+'">'
+        +'<div class="when"><div class="big">'+big+'</div><div class="small">'+small+'</div></div>'
+        +'<div class="what"><div class="t">'+esc(item.title)+'</div><div class="d">'+esc(item.desc)+'</div></div>'
+        +(i===0?'<span class="tag">下一个</span>':"")
+        +'</div>';
+    });
+    box.innerHTML=html;
+  }
+
+  function renderLetters(){
+    var box=$("letters");
+    if(!state.letters.length){
+      box.innerHTML='<div class="gentle">册子还是空的。<br>第一句话，慢慢想，不着急。</div>';
+      return;
+    }
+    var html="";
+    state.letters.slice().sort(function(a,b){return b.at-a.at;}).forEach(function(l){
+      var d=new Date(l.at);
+      html+='<article class="letter">'
+        +'<div class="meta"><span class="flame-dot"></span><span>'+dateCN(d)+' · '+pad(d.getHours())+":"+pad(d.getMinutes())+'</span></div>'
+        +'<div class="body">'+esc(l.text)+'</div>'
+        +'<button class="del" type="button" data-del="'+esc(l.id)+'" aria-label="删掉这句话">删掉</button>'
+        +'</article>';
+    });
+    box.innerHTML=html;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-del]"), function(btn){
+      btn.addEventListener("click", function(){
+        if(btn.dataset.armed){ state.letters=state.letters.filter(function(l){return String(l.id)!==btn.dataset.del;}); save(); renderLetters(); toast("已经轻轻放下了"); }
+        else{ btn.dataset.armed="1"; btn.textContent="再点一次确认"; setTimeout(function(){btn.dataset.armed="";btn.textContent="删掉";},3000); }
+      });
+    });
+  }
+
+  function renderLampCount(){
+    $("lampCount").innerHTML = state.lights>0
+      ? "你已经为他添过 <b>"+fmt(state.lights)+"</b> 次灯"
+      : "想他的时候，就来添一次灯";
+  }
+
+  function renderProfile(){
+    var p=state.profile;
+    var img=$("portraitImg"), empty=$("portraitEmpty");
+    if(p && p.photo){ img.src=p.photo; img.classList.remove("hidden"); empty.classList.add("hidden"); }
+    else{ img.removeAttribute("src"); img.classList.add("hidden"); empty.classList.remove("hidden"); }
+    $("whoName").textContent = p ? p.name : "一位亲人";
+    if(p){
+      var dep=new Date(p.depart), parts=[];
+      if(p.birth){ var b=new Date(p.birth+"T00:00:00"); if(!isNaN(b)) parts.push(dateDot(b)); }
+      parts.push(dateDot(dep));
+      $("whoDates").textContent=parts.join("  —  ");
+      if(p.birth){
+        var bb=new Date(p.birth+"T00:00:00");
+        if(!isNaN(bb)){
+          var life=ymdDiff(bb,dep);
+          $("whoLifespan").textContent="在人间走过 "+life.y+" 年"+(life.m?" "+life.m+" 个月":"")+"，把日子过成了我们的日子";
+        } else $("whoLifespan").textContent="";
+      } else $("whoLifespan").textContent="";
+      var q=$("whoQuote");
+      if(p.quote){ q.textContent=p.quote; q.classList.remove("hidden"); } else q.classList.add("hidden");
+      $("cards").classList.remove("hidden");
+      $("ticker").classList.remove("hidden");
+      $("setupTitle").textContent="纪 念 信 息";
+      $("saveBtn").textContent="保存修改";
+      $("toggleSetup").classList.remove("hidden");
+    }else{
+      $("whoDates").textContent=""; $("whoLifespan").textContent="";
+      $("whoQuote").classList.add("hidden");
+      $("cards").classList.add("hidden");
+      $("ticker").classList.add("hidden");
+      $("mainLine").innerHTML="这盏灯，先为你心里那个人亮着。";
+      $("subLine").innerHTML="把他的称呼和离开的日子写下来，<br>往后的日夜、春秋和月圆，这里都替你记着。";
+      $("setupTitle").textContent="点 亮 这 盏 灯";
+      $("saveBtn").textContent="点亮这盏灯";
+      $("toggleSetup").classList.add("hidden");
+      $("setupBody").classList.remove("hidden");
+    }
+    renderLampCount();
+  }
+
+  function tick(){
+    var p=state.profile; if(!p) return;
+    var now=new Date(), dep=new Date(p.depart);
+    var ms=Math.max(0, now-dep);
+    var totalSec=Math.floor(ms/1000), totalHours=ms/3600000;
+    var elapsedDays=Math.floor(ms/86400000);
+    var dayNo=daysBetween(dep,now)+1;
+    var diff=ymdDiff(dep,now);
+    $("mainLine").innerHTML=esc(p.name)+"离开我们，"+poeticSpan(diff,elapsedDays,totalHours)+"。";
+    var springs=diff.y;
+    $("subLine").innerHTML = elapsedDays<1
+      ? "先好好陪他最后一程，想哭就哭，这里不催你。"
+      : "这段时间里，人间走过了 "+fmt(elapsedDays)+" 个日夜"
+        +(springs>0 ? "、"+springs+" 个春秋" : "")
+        +"，月亮圆了 "+fmt(elapsedDays/29.53)+" 次。<br>他不在身边，但一直都在日子里。";
+    $("tickDay").textContent=fmt(dayNo);
+    var rem=totalSec%86400;
+    $("tickClock").textContent=fmt(elapsedDays)+" 天 "+pad(Math.floor(rem/3600))+":"+pad(Math.floor(rem%3600/60))+":"+pad(rem%60);
+    $("cardDays").textContent=fmt(elapsedDays);
+    $("cardYears").textContent=(elapsedDays/365.25).toFixed(elapsedDays<365?2:1);
+    $("cardYearsNote").innerHTML = diff.y>=1
+      ? "已经陪你走过 "+diff.y+" 个完整的春秋"
+      : "第一个春秋，还在慢慢走完";
+    $("cardMoons").textContent=fmt(elapsedDays/29.53);
+    $("cardStars").textContent=fmt(totalHours);
+    renderDays(p, now);
+  }
+
+  function fillForm(){
+    var p=state.profile; pendingPhoto=null;
+    $("fName").value=p?p.name:"";
+    $("fQuote").value=p?(p.quote||""):"";
+    $("fBirth").value=p?(p.birth||""):"";
+    if(p){
+      var d=new Date(p.depart);
+      $("fDepart").value=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+    } else $("fDepart").value="";
+    updateThumb(p&&p.photo?p.photo:null);
+  }
+  function updateThumb(src){
+    var t=$("photoThumb");
+    if(src){ t.innerHTML='<img alt="已选的照片预览">'; t.querySelector("img").src=src; $("removePhoto").classList.remove("hidden"); }
+    else{ t.textContent="未选"; $("removePhoto").classList.add("hidden"); }
+  }
+
+  /* photo pick: shrink before storing so local storage doesn't overflow */
+  $("fPhoto").addEventListener("change", function(e){
+    var file=e.target.files && e.target.files[0]; if(!file) return;
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      var max=900, scale=Math.min(1, max/Math.max(img.width,img.height));
+      var c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      pendingPhoto=c.toDataURL("image/jpeg",0.82);
+      updateThumb(pendingPhoto);
+      toast("照片选好了，保存后就会出现在灯下");
+    };
+    img.onerror=function(){ URL.revokeObjectURL(url); toast("这张照片没能打开，换一张试试"); };
+    img.src=url;
+    e.target.value="";
+  });
+  $("removePhoto").addEventListener("click", function(){ pendingPhoto=""; updateThumb(null); });
+
+  function showError(msg){
+    var e=$("formError");
+    if(msg){ e.textContent=msg; e.classList.add("show"); } else e.classList.remove("show");
+  }
+  $("profileForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=$("fName").value.trim(), quote=$("fQuote").value.trim();
+    var birth=$("fBirth").value, depart=$("fDepart").value;
+    if(!name){ showError("先写下他的称呼吧，你平时怎么叫他，就怎么写。"); $("fName").focus(); return; }
+    if(!depart){ showError("还需要他离开的日期，时间记不清的话，填那一天的任意时刻都可以。"); $("fDepart").focus(); return; }
+    var dep=new Date(depart);
+    if(isNaN(dep)){ showError("离开的日期好像没填对，再看一眼。"); return; }
+    if(dep>new Date()){ showError("离开的日期填到了未来，再核对一下是不是年份写错了。"); return; }
+    if(birth){
+      var b=new Date(birth+"T00:00:00");
+      if(isNaN(b)||b>dep){ showError("出生日期比离开日期还晚，再核对一下。"); return; }
+    }
+    showError("");
+    var photo = pendingPhoto!==null ? (pendingPhoto||null) : (state.profile?state.profile.photo:null);
+    state.profile={name:name, quote:quote, birth:birth||null, depart:dep.toISOString(), photo:photo};
+    if(save()){
+      pendingPhoto=null;
+      renderProfile(); tick();
+      $("setupBody").classList.add("hidden");
+      $("toggleSetup").textContent="编辑纪念信息";
+      toast("灯点亮了，往后这里替你记着");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+  });
+
+  $("toggleSetup").addEventListener("click", function(){
+    var body=$("setupBody"), opening=body.classList.contains("hidden");
+    if(opening) fillForm();
+    body.classList.toggle("hidden", !opening);
+    this.textContent=opening?"收起":"编辑纪念信息";
+    if(opening) $("setupPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  $("addLetter").addEventListener("click", function(){
+    var text=$("letterText").value.trim();
+    if(!text){ toast("先写一句话吧，哪怕只有几个字"); $("letterText").focus(); return; }
+    state.letters.push({id:Date.now(), at:Date.now(), text:text});
+    if(save()){ $("letterText").value=""; renderLetters(); toast("收好了，他会看到的"); }
+  });
+
+  $("candleBtn").addEventListener("click", function(){
+    state.lights=(state.lights||0)+1; save(); renderLampCount();
+    var side=document.querySelector(".lamp-side");
+    for(var i=0;i<5;i++){
+      var s=document.createElement("span"); s.className="spark";
+      s.style.setProperty("--dx", (Math.random()*130-65).toFixed(0)+"px");
+      s.style.animationDelay=(i*0.14)+"s";
+      side.appendChild(s);
+      (function(el){ setTimeout(function(){ el.remove(); }, 3400); })(s);
+    }
+  });
+
+  $("exportBtn").addEventListener("click", function(){
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="长明-思念计时-备份.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    toast("备份导出好了，存到一个稳妥的地方");
+  });
+  $("importFile").addEventListener("change", function(e){
+    var file=e.target.files && e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var p=JSON.parse(reader.result);
+        if(!p||typeof p!=="object"||!("profile" in p)) throw new Error("bad");
+        var clean=sanitize(p); if(!clean) throw new Error("bad");
+        state=clean;
+        save(); fillForm(); renderProfile(); renderLetters(); tick();
+        if(state.profile){ $("setupBody").classList.add("hidden"); $("toggleSetup").textContent="编辑纪念信息"; }
+        toast("备份带回来了，灯还是亮着的");
+      }catch(err){ toast("这个文件不是长明的备份，再确认一下"); }
+    };
+    reader.readAsText(file);
+    e.target.value="";
+  });
+
+  var clearArmed=false, clearTimer=null;
+  $("clearBtn").addEventListener("click", function(){
+    if(!clearArmed){
+      clearArmed=true; this.textContent="再点一次，全部清除";
+      clearTimer=setTimeout(function(){clearArmed=false;$("clearBtn").textContent="清除全部记录";},3500);
+      return;
+    }
+    clearTimeout(clearTimer); clearArmed=false; this.textContent="清除全部记录";
+    state={profile:null,letters:[],lights:0};
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    fillForm(); renderProfile(); renderLetters();
+    toast("都清除了。想他的时候，随时回来重新点灯");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  load();
+  fillForm();
+  renderProfile();
+  renderLetters();
+  if(state.profile){ $("setupBody").classList.add("hidden"); }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
