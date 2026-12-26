@@ -1256,5 +1256,153 @@
   setInterval(tick, 1000);
 })();
 </script>
+<!-- 背景音乐：内置轻音乐（代码合成的原创旋律）+ 上传自己的音乐（只存本机浏览器） -->
+<style>
+  #musicBtn{position:fixed;right:18px;bottom:18px;z-index:60;width:54px;height:54px;border-radius:50%;
+    border:1px solid rgba(232,180,90,.55);background:rgba(36,28,20,.88);color:#e8b45a;font-size:24px;cursor:pointer;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+  #musicBtn.playing{animation:musicPulse 2.6s ease-in-out infinite}
+  @keyframes musicPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,180,90,.35)}50%{box-shadow:0 0 0 12px rgba(232,180,90,0)}}
+  #musicPanel{position:fixed;right:18px;bottom:84px;z-index:60;width:min(300px,86vw);border-radius:16px;
+    background:rgba(30,24,18,.96);border:1px solid rgba(232,180,90,.35);color:#f3e9d7;padding:16px;
+    box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;font-size:14px;line-height:1.7}
+  #musicPanel.open{display:block}
+  #musicPanel h3{margin:0 0 8px;font-size:16px;letter-spacing:.18em;font-weight:600}
+  #musicPanel .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  #musicPanel button{background:transparent;border:1px solid rgba(232,180,90,.5);color:#f3e9d7;
+    border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit;font-size:13px}
+  #musicPanel button.on{background:rgba(232,180,90,.22);color:#ffd98f}
+  #musicPanel input[type=range]{width:100%}
+  #musicPanel .hint{color:#b8a888;font-size:12px}
+  #musicName{color:#e8b45a;word-break:break-all}
+</style>
+<button id="musicBtn" type="button" aria-label="背景音乐">♪</button>
+<div id="musicPanel" role="dialog" aria-label="背景音乐设置">
+  <h3>背景音乐</h3>
+  <div class="row">
+    <button id="musicBuiltin" type="button">内置轻音乐</button>
+    <button id="musicMine" type="button">我的音乐</button>
+    <button id="musicToggle" type="button">播放</button>
+  </div>
+  <div id="musicName">内置轻音乐 · 夜里哼唱</div>
+  <label class="hint">音量</label>
+  <input id="musicVol" type="range" min="0" max="100" value="55">
+  <div class="row">
+    <label for="musicFile" style="cursor:pointer;border:1px solid rgba(232,180,90,.5);border-radius:999px;padding:7px 14px;font-size:13px">上传我的音乐</label>
+    <input id="musicFile" type="file" accept="audio/*" style="display:none">
+  </div>
+  <div class="hint">上传的音乐只存在你这台设备的浏览器里，不联网、不公开。换设备需要重新上传。</div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var btn=document.getElementById("musicBtn"), panel=document.getElementById("musicPanel");
+  var toggle=document.getElementById("musicToggle"), nameEl=document.getElementById("musicName");
+  var volEl=document.getElementById("musicVol");
+  var mode=localStorage.getItem("changming-music-mode")||"builtin"; /* builtin 或 mine */
+  var playing=false, audio=null, ctx=null, master=null, timer=null, step=0;
+
+  function markMode(){
+    document.getElementById("musicBuiltin").classList.toggle("on",mode==="builtin");
+    document.getElementById("musicMine").classList.toggle("on",mode==="mine");
+    toggle.textContent=playing?"暂停":"播放";
+    btn.classList.toggle("playing",playing);
+  }
+  btn.addEventListener("click",function(){ panel.classList.toggle("open"); });
+
+  /* ---- 内置轻音乐：五声音阶慢旋律 + 柔和和声，像夜里轻轻哼唱（原创旋律） ---- */
+  var NOTES=[261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25]; /* C D E G A 高C 高D 高E */
+  var MELODY=[4,5,4,2,3,4,1,2, 0,1,2,3,2,1,0,-1, 2,3,4,5,4,3,2,1, 2,1,0,1,2,-1,-1,-1];
+  var CHORDS=[[130.81,196.00,261.63],[110.00,164.81,220.00],[87.31,130.81,174.61],[98.00,146.83,196.00]];
+  function ensureCtx(){
+    if(ctx) return;
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain(); master.gain.value=volEl.value/100*0.5; master.connect(ctx.destination);
+  }
+  function tone(freq,time,dur,vol,type){
+    var o=ctx.createOscillator(), g=ctx.createGain(), vib=ctx.createOscillator(), vibG=ctx.createGain();
+    o.type=type||"sine"; o.frequency.value=freq;
+    vib.frequency.value=5.2; vibG.gain.value=freq*0.004; /* 轻轻的颤音，像哼唱 */
+    vib.connect(vibG); vibG.connect(o.frequency);
+    g.gain.setValueAtTime(0,time);
+    g.gain.linearRampToValueAtTime(vol,time+dur*0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+    o.connect(g); g.connect(master);
+    o.start(time); vib.start(time); o.stop(time+dur+0.1); vib.stop(time+dur+0.1);
+  }
+  function scheduleStep(){
+    if(!playing||mode!=="builtin") return;
+    var now=ctx.currentTime+0.06, idx=MELODY[step%MELODY.length];
+    if(idx>=0) tone(NOTES[idx],now,1.9,0.16,"sine");
+    if(step%8===0){ var ch=CHORDS[Math.floor(step/8)%CHORDS.length];
+      ch.forEach(function(f){ tone(f,now,7.6,0.045,"triangle"); }); }
+    step++;
+    timer=setTimeout(scheduleStep,950);
+  }
+  function startBuiltin(){ ensureCtx(); ctx.resume(); step=0; scheduleStep(); }
+  function stopBuiltin(){ if(timer) clearTimeout(timer); timer=null; }
+
+  /* ---- 我的音乐：文件存 IndexedDB，只在本机 ---- */
+  function idb(cb){
+    var req=indexedDB.open("changming-music",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("files"); };
+    req.onsuccess=function(){ cb(req.result); };
+    req.onerror=function(){ cb(null); };
+  }
+  function saveMyMusic(file){
+    idb(function(db){ if(!db) return;
+      var tx=db.transaction("files","readwrite");
+      tx.objectStore("files").put(file,"song");
+      localStorage.setItem("changming-music-name",file.name);
+    });
+  }
+  function loadMyMusic(cb){
+    idb(function(db){ if(!db){cb(null);return;}
+      var req=db.transaction("files").objectStore("files").get("song");
+      req.onsuccess=function(){ cb(req.result||null); };
+      req.onerror=function(){ cb(null); };
+    });
+  }
+  function startMine(){
+    loadMyMusic(function(file){
+      if(!file){ nameEl.textContent="还没有上传音乐，先点下面上传一首"; playing=false; markMode(); return; }
+      if(audio){ audio.pause(); }
+      audio=new Audio(URL.createObjectURL(file));
+      audio.loop=true; audio.volume=volEl.value/100;
+      audio.play();
+      nameEl.textContent=localStorage.getItem("changming-music-name")||"我的音乐";
+    });
+  }
+  function stopMine(){ if(audio) audio.pause(); }
+
+  function setPlaying(on){
+    playing=on;
+    if(on){ if(mode==="builtin"){ nameEl.textContent="内置轻音乐 · 夜里哼唱"; startBuiltin(); } else startMine(); }
+    else { stopBuiltin(); stopMine(); }
+    markMode();
+  }
+  toggle.addEventListener("click",function(){ setPlaying(!playing); });
+  document.getElementById("musicBuiltin").addEventListener("click",function(){
+    mode="builtin"; localStorage.setItem("changming-music-mode",mode); stopMine();
+    nameEl.textContent="内置轻音乐 · 夜里哼唱"; if(playing) startBuiltin(); markMode();
+  });
+  document.getElementById("musicMine").addEventListener("click",function(){
+    mode="mine"; localStorage.setItem("changming-music-mode",mode); stopBuiltin();
+    nameEl.textContent=localStorage.getItem("changming-music-name")||"还没有上传音乐";
+    if(playing) startMine(); markMode();
+  });
+  document.getElementById("musicFile").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0]; if(!f) return;
+    saveMyMusic(f); mode="mine"; localStorage.setItem("changming-music-mode",mode);
+    nameEl.textContent=f.name; setPlaying(true); e.target.value="";
+  });
+  volEl.addEventListener("input",function(){
+    if(master) master.gain.value=volEl.value/100*0.5;
+    if(audio) audio.volume=volEl.value/100;
+  });
+  if(mode==="mine") nameEl.textContent=localStorage.getItem("changming-music-name")||"还没有上传音乐";
+  markMode();
+})();
+</script>
 </body>
 </html>
