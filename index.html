@@ -1545,5 +1545,15 @@
   }catch(err){}
 })();
 </script>
+<!-- 点蜡烛添灯时，音乐也一起响 -->
+<script>
+(function(){
+  document.addEventListener("click",function(e){
+    if(!e.target.closest("#candleBtn,#emptyCandleBtn")) return;
+    var btn=document.getElementById("musicBtn"), toggle=document.getElementById("musicToggle");
+    if(btn&&toggle&&!btn.classList.contains("playing")) toggle.click();
+  });
+})();
+</script>
 </body>
 </html>
